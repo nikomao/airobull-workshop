@@ -82,6 +82,10 @@
   button { font-family: inherit; }
   [hidden] { display: none !important; }
 
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
   /* ---------- header ---------- */
   header.site {
     position: sticky; top: 0; z-index: 40;
@@ -95,7 +99,7 @@
     font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.15rem;
     letter-spacing: -0.01em; text-decoration: none; flex: none;
   }
-  .logo svg { width: 34px; height: 34px; flex: none; }
+  .logo svg, .logo img { width: 34px; height: 34px; flex: none; border-radius: 50%; object-fit: cover; }
   nav.links { display: flex; gap: 24px; font-size: 0.9rem; font-weight: 500; }
   nav.links a { text-decoration: none; color: var(--ink-soft); }
   nav.links a:hover { color: var(--accent); }
@@ -123,7 +127,14 @@
     border-radius: 999px; padding: 12px 22px; font-weight: 600; font-size: 0.92rem;
     text-decoration: none; border: 1px solid transparent; cursor: pointer; white-space: nowrap;
   }
-  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); transition: transform 0.2s ease, filter 0.2s ease; }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-glow { animation: ctaGlow 2.6s ease-in-out infinite; }
+  @keyframes ctaGlow {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+    50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent); }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn-glow { animation: none; } }
   .btn-primary:hover { filter: brightness(1.06); }
   .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
   .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
@@ -136,13 +147,22 @@
     background: radial-gradient(circle at 78% 20%, color-mix(in srgb, var(--accent) 14%, var(--surface)) 0%, var(--surface) 55%);
     border-bottom: 1px solid var(--line);
   }
-  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: center; padding-block: 64px 56px; }
+  .hero-blob {
+    position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; pointer-events: none; z-index: 0;
+    animation: blobDrift 16s ease-in-out infinite alternate;
+  }
+  .hero-blob.b1 { width: 320px; height: 320px; background: color-mix(in srgb, var(--accent-2) 55%, transparent); top: -80px; right: 6%; }
+  .hero-blob.b2 { width: 260px; height: 260px; background: color-mix(in srgb, var(--accent) 45%, transparent); bottom: -100px; left: 2%; animation-delay: -6s; }
+  @keyframes blobDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(18px, 22px) scale(1.08); } }
+  .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: center; padding-block: 64px 56px; }
   @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; padding-block: 40px 32px; } }
   .hero h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); margin-top: 14px; }
   .hero p.lead { font-size: 1.08rem; color: var(--ink-soft); margin-top: 18px; max-width: 46ch; }
   .hero-ctas { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
-  .photo-frame { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); }
-  .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-frame { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); will-change: transform; }
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+  .photo-frame:hover img { transform: scale(1.04); }
+  @media (prefers-reduced-motion: reduce) { .hero-blob { animation: none; } }
 
   /* ---------- stat band ---------- */
   .stat-band { background: var(--ink); border-bottom: 1px solid var(--line); }
@@ -179,7 +199,8 @@
   /* ---------- feature cards ---------- */
   .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
   @media (max-width: 760px) { .feature-grid { grid-template-columns: 1fr; } }
-  .feature-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); }
+  .feature-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+  .feature-card:hover { transform: translateY(-5px); box-shadow: 0 16px 34px -16px color-mix(in srgb, var(--accent) 30%, rgba(0,0,0,0.3)); }
   .feature-card .icon { width: 44px; height: 44px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
   .feature-card h3 { font-size: 1.05rem; }
   .feature-card p { color: var(--ink-soft); font-size: 0.92rem; margin-top: 8px; }
@@ -189,7 +210,8 @@
   .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
   @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
-  .step { position: relative; padding: 22px 18px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .step { position: relative; padding: 22px 18px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); transition: transform 0.3s ease, border-color 0.3s ease; }
+  .step:hover { transform: translateY(-4px); border-color: var(--accent); }
   .step::before { counter-increment: step; content: counter(step); font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.6rem; color: var(--accent); display: block; margin-bottom: 8px; }
   .step h3 { font-size: 0.98rem; }
   .step p { font-size: 0.86rem; color: var(--ink-soft); margin-top: 6px; }
@@ -210,7 +232,8 @@
   /* ---------- pricing ---------- */
   .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   @media (max-width: 900px) { .pricing-grid { grid-template-columns: 1fr; } }
-  .plan { border: 1px solid var(--line); border-radius: 16px; padding: 26px 24px; background: var(--surface); display: flex; flex-direction: column; gap: 14px; }
+  .plan { border: 1px solid var(--line); border-radius: 16px; padding: 26px 24px; background: var(--surface); display: flex; flex-direction: column; gap: 14px; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+  .plan:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
   .plan.featured { border-color: var(--accent); box-shadow: var(--shadow); position: relative; }
   .plan.featured::before { content: attr(data-badge); position: absolute; top: -12px; right: 20px; background: var(--accent); color: var(--accent-ink); font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
   .plan h3 { font-size: 1.1rem; }
@@ -246,14 +269,7 @@
 <header class="site">
   <div class="container nav-row">
     <a href="#top" class="logo" aria-label="AiroBull home">
-      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="24" cy="24" r="22" fill="var(--accent)"/>
-        <circle cx="24" cy="24" r="16" fill="var(--bg)"/>
-        <circle cx="24" cy="24" r="10" fill="var(--accent-2)"/>
-        <circle cx="24" cy="24" r="4" fill="var(--ink)"/>
-        <line x1="4" y1="40" x2="18" y2="26" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M4 40 L2 44 L6 42 Z" fill="var(--ink)"/>
-      </svg>
+      <img src="logo.png" alt="">
       AiroBull
     </a>
     <nav class="links" id="desktopNav">
@@ -287,17 +303,19 @@
 <main id="top">
 
   <section class="hero">
+    <span class="hero-blob b1" aria-hidden="true"></span>
+    <span class="hero-blob b2" aria-hidden="true"></span>
     <div class="container hero-grid">
       <div>
         <p class="eyebrow" data-i18n="hero.eyebrow"></p>
         <h1 data-i18n-html="hero.h1"></h1>
         <p class="lead" data-i18n="hero.lead"></p>
         <div class="hero-ctas">
-          <a href="#contact" class="btn btn-primary" data-i18n="hero.cta1"></a>
+          <a href="#contact" class="btn btn-primary btn-glow" data-i18n="hero.cta1"></a>
           <a href="#product" class="btn btn-ghost" data-i18n="hero.cta2"></a>
         </div>
       </div>
-      <div class="photo-frame">
+      <div class="photo-frame" id="heroPhoto">
         <img src="logo.png" alt="AiroBull inflatable bull dart target with kids playing outdoors">
       </div>
     </div>
@@ -308,7 +326,7 @@
       <div class="stat-grid">
         <div><span class="num">&lt;60s</span><p class="cap" data-i18n="stat.setup.cap"></p></div>
         <div><span class="num">0</span><p class="cap" data-i18n="stat.safety.cap"></p></div>
-        <div><span class="num">80%</span><p class="cap" data-i18n="stat.rebook.cap"></p></div>
+        <div><span class="num" data-countup="80" data-suffix="%">0%</span><p class="cap" data-i18n="stat.rebook.cap"></p></div>
       </div>
       <p class="stat-foot" data-i18n="stat.footnote"></p>
     </div>
@@ -320,10 +338,10 @@
         <p class="eyebrow" data-i18n="problem.eyebrow"></p>
         <h2 style="margin-top:10px;font-size:clamp(1.5rem,3vw,2.1rem)" data-i18n-html="problem.title"></h2>
         <ul class="problem-list" style="margin-top:28px">
-          <li><span class="problem-mark">1</span><div><strong data-i18n="problem.item1.t"></strong><span class="d" data-i18n="problem.item1.d"></span></div></li>
-          <li><span class="problem-mark">2</span><div><strong data-i18n="problem.item2.t"></strong><span class="d" data-i18n="problem.item2.d"></span></div></li>
-          <li><span class="problem-mark">3</span><div><strong data-i18n="problem.item3.t"></strong><span class="d" data-i18n="problem.item3.d"></span></div></li>
-          <li><span class="problem-mark">4</span><div><strong data-i18n="problem.item4.t"></strong><span class="d" data-i18n="problem.item4.d"></span></div></li>
+          <li class="reveal"><span class="problem-mark">1</span><div><strong data-i18n="problem.item1.t"></strong><span class="d" data-i18n="problem.item1.d"></span></div></li>
+          <li class="reveal"><span class="problem-mark">2</span><div><strong data-i18n="problem.item2.t"></strong><span class="d" data-i18n="problem.item2.d"></span></div></li>
+          <li class="reveal"><span class="problem-mark">3</span><div><strong data-i18n="problem.item3.t"></strong><span class="d" data-i18n="problem.item3.d"></span></div></li>
+          <li class="reveal"><span class="problem-mark">4</span><div><strong data-i18n="problem.item4.t"></strong><span class="d" data-i18n="problem.item4.d"></span></div></li>
         </ul>
       </div>
       <svg class="target-mini" viewBox="0 0 300 300" aria-hidden="true">
@@ -343,23 +361,23 @@
         <p data-i18n="product.desc"></p>
       </div>
       <div class="feature-grid">
-        <div class="feature-card">
+        <div class="feature-card reveal">
           <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="var(--accent)" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="var(--accent)"/></svg></div>
           <h3 data-i18n="product.f1.t"></h3>
           <p data-i18n="product.f1.d"></p>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal">
           <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2v6M12 16v6M2 12h6M16 12h6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3" stroke="var(--accent)" stroke-width="2"/></svg></div>
           <h3 data-i18n="product.f2.t"></h3>
           <p data-i18n="product.f2.d"></p>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal">
           <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5Z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg></div>
           <h3 data-i18n="product.f3.t"></h3>
           <p data-i18n="product.f3.d"></p>
           <span class="tag" data-i18n="product.f3.tag"></span>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal">
           <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 7h13l4 4v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="17.5" r="1.5" fill="var(--accent)"/><circle cx="17.5" cy="17.5" r="1.5" fill="var(--accent)"/></svg></div>
           <h3 data-i18n="product.f4.t"></h3>
           <p data-i18n="product.f4.d"></p>
@@ -375,10 +393,10 @@
         <h2 data-i18n="how.title"></h2>
       </div>
       <div class="steps">
-        <div class="step"><h3 data-i18n="how.s1.t"></h3><p data-i18n="how.s1.d"></p></div>
-        <div class="step"><h3 data-i18n="how.s2.t"></h3><p data-i18n="how.s2.d"></p></div>
-        <div class="step"><h3 data-i18n="how.s3.t"></h3><p data-i18n="how.s3.d"></p></div>
-        <div class="step"><h3 data-i18n="how.s4.t"></h3><p data-i18n="how.s4.d"></p></div>
+        <div class="step reveal"><h3 data-i18n="how.s1.t"></h3><p data-i18n="how.s1.d"></p></div>
+        <div class="step reveal"><h3 data-i18n="how.s2.t"></h3><p data-i18n="how.s2.d"></p></div>
+        <div class="step reveal"><h3 data-i18n="how.s3.t"></h3><p data-i18n="how.s3.d"></p></div>
+        <div class="step reveal"><h3 data-i18n="how.s4.t"></h3><p data-i18n="how.s4.d"></p></div>
       </div>
     </div>
   </section>
@@ -431,7 +449,7 @@
         <h2 data-i18n="pricing.title"></h2>
       </div>
       <div class="pricing-grid">
-        <div class="plan">
+        <div class="plan reveal">
           <h3 data-i18n="plan1.t"></h3>
           <p class="price"><span data-i18n="plan1.price"></span> <small data-i18n="plan1.sub"></small></p>
           <ul>
@@ -442,7 +460,7 @@
           </ul>
           <a href="#contact" class="btn btn-ghost btn-sm" data-i18n="plan1.cta"></a>
         </div>
-        <div class="plan featured" data-badge="Popular" data-i18n-badge="plan.badge">
+        <div class="plan featured reveal" data-badge="Popular" data-i18n-badge="plan.badge">
           <h3 data-i18n="plan2.t"></h3>
           <p class="price"><span data-i18n="plan2.price"></span> <small data-i18n="plan2.sub"></small></p>
           <ul>
@@ -453,7 +471,7 @@
           </ul>
           <a href="#contact" class="btn btn-primary btn-sm" data-i18n="plan2.cta"></a>
         </div>
-        <div class="plan">
+        <div class="plan reveal">
           <h3 data-i18n="plan3.t"></h3>
           <p class="price"><span data-i18n="plan3.price"></span> <small data-i18n="plan3.sub"></small></p>
           <ul>
@@ -505,7 +523,7 @@
   <div class="container">
     <div class="foot-row">
       <a href="#top" class="logo" style="font-size:1rem">
-        <svg viewBox="0 0 48 48" width="26" height="26"><circle cx="24" cy="24" r="22" fill="var(--accent)"/><circle cx="24" cy="24" r="16" fill="var(--bg)"/><circle cx="24" cy="24" r="10" fill="var(--accent-2)"/><circle cx="24" cy="24" r="4" fill="var(--ink)"/></svg>
+        <img src="logo.png" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">
         AiroBull
       </a>
       <span>© 2026 AiroBull · <span data-i18n="footer.tagline"></span></span>
@@ -806,6 +824,66 @@
     msg.classList.add('show');
     form.reset();
   });
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* scroll-reveal */
+  var revealEls = document.querySelectorAll('.reveal');
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    revealEls.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(function (el, i) {
+      el.style.transitionDelay = Math.min(i % 4, 3) * 60 + 'ms';
+      io.observe(el);
+    });
+  }
+
+  /* count-up stats */
+  document.querySelectorAll('[data-countup]').forEach(function (el) {
+    var target = parseInt(el.getAttribute('data-countup'), 10);
+    var suffix = el.getAttribute('data-suffix') || '';
+    if (reduceMotion || !('IntersectionObserver' in window)) { el.textContent = target + suffix; return; }
+    var done = false;
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && !done) {
+          done = true;
+          var start = null, duration = 1100;
+          function step(ts) {
+            if (!start) start = ts;
+            var p = Math.min((ts - start) / duration, 1);
+            var eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(eased * target) + suffix;
+            if (p < 1) requestAnimationFrame(step); else el.textContent = target + suffix;
+          }
+          requestAnimationFrame(step);
+          cio.unobserve(el);
+        }
+      });
+    }, { threshold: 0.6 });
+    cio.observe(el);
+  });
+
+  /* subtle hero parallax */
+  var heroPhoto = document.getElementById('heroPhoto');
+  if (heroPhoto && !reduceMotion) {
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        var rect = heroPhoto.getBoundingClientRect();
+        var offset = Math.max(-24, Math.min(24, rect.top * -0.06));
+        heroPhoto.style.transform = 'translateY(' + offset + 'px)';
+        ticking = false;
+      });
+    }, { passive: true });
+  }
 })();
 </script>
 </body>

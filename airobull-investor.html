@@ -48,7 +48,8 @@
   /* ---------- header ---------- */
   header.site { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
   .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 16px; }
-  .logo { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.2rem; letter-spacing: 0.02em; text-decoration: none; color: var(--gold); display: flex; align-items: baseline; gap: 2px; }
+  .logo { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.2rem; letter-spacing: 0.02em; text-decoration: none; color: var(--gold); display: flex; align-items: center; gap: 8px; }
+  .logo img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: none; }
   .logo sup { font-size: 0.6rem; color: var(--ink-soft); }
   nav.links { display: flex; gap: 22px; font-size: 0.85rem; font-weight: 500; }
   nav.links a { text-decoration: none; color: var(--ink-soft); }
@@ -63,6 +64,9 @@
 
   /* ---------- slide shell ---------- */
   .slide { padding-block: 72px; border-bottom: 1px solid var(--line); }
+  .slide .container { opacity: 0; transform: translateY(14px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .slide .container.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .slide .container { opacity: 1; transform: none; transition: none; } }
   .slide:nth-child(even) { background: var(--surface); }
   .slide-index { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
   .slide h2 { font-size: clamp(1.6rem, 3.4vw, 2.5rem); margin-top: 10px; }
@@ -165,7 +169,7 @@
 
 <header class="site">
   <div class="container nav-row">
-    <a href="#top" class="logo">AIROBULL<sup>™</sup></a>
+    <a href="#top" class="logo"><img src="logo.png" alt="">AIROBULL<sup>™</sup></a>
     <nav class="links">
       <a href="#problem">Problem</a>
       <a href="#customer">Customer</a>
@@ -361,7 +365,7 @@
 <footer class="site">
   <div class="container">
     <div class="foot-row">
-      <span class="logo" style="font-size:1rem">AIROBULL<sup>™</sup></span>
+      <span class="logo" style="font-size:1rem"><img src="logo.png" alt="" style="width:22px;height:22px">AIROBULL<sup>™</sup></span>
       <a href="airobull-sales-site.html">View the product site &rarr;</a>
     </div>
     <p class="foot-note">This deck is a workshop pitch exercise. Market sizing (SAM/SOM), conversion rates, margins and milestones are the team&rsquo;s own estimates and forward-looking projections, not audited financials or completed results; patent and certification references describe design intent (&ldquo;designed toward&rdquo;), not issued patents or completed certifications. The content here follows <a href="AiroBull_Investor_Pitch_Deck 2.pdf">AiroBull_Investor_Pitch_Deck 2.pdf</a> page by page.</p>
@@ -370,6 +374,19 @@
 
 <script>
 (function () {
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var slideContainers = document.querySelectorAll('.slide .container');
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    slideContainers.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.15 });
+    slideContainers.forEach(function (el) { io.observe(el); });
+  }
+
   document.querySelectorAll('.copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var text = btn.getAttribute('data-copy');

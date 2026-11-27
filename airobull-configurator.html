@@ -60,7 +60,7 @@
   header.site { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
   .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 14px; flex-wrap: wrap; }
   .logo { display: flex; align-items: center; gap: 10px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
-  .logo svg { width: 30px; height: 30px; flex: none; }
+  .logo svg, .logo img { width: 30px; height: 30px; flex: none; border-radius: 50%; object-fit: cover; }
   .crumb { font-size: 0.85rem; color: var(--ink-soft); }
   .crumb a { text-decoration: underline; }
   nav.quicklinks { display: flex; gap: 16px; font-size: 0.86rem; }
@@ -191,7 +191,7 @@
 <header class="site">
   <div class="container nav-row">
     <a href="airobull-sales-site.html" class="logo" aria-label="AiroBull home">
-      <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="var(--accent)"/><circle cx="24" cy="24" r="16" fill="var(--bg)"/><circle cx="24" cy="24" r="10" fill="var(--accent-2)"/><circle cx="24" cy="24" r="4" fill="var(--ink)"/></svg>
+      <img src="logo.png" alt="">
       AiroBull
     </a>
     <p class="crumb"><a href="airobull-sales-site.html">Product</a> / Design Studio</p>
@@ -336,7 +336,7 @@
 <footer class="site">
   <div class="container">
     <div class="foot-row">
-      <span class="logo" style="font-size:1rem"><svg viewBox="0 0 48 48" width="26" height="26"><circle cx="24" cy="24" r="22" fill="var(--accent)"/><circle cx="24" cy="24" r="16" fill="var(--bg)"/><circle cx="24" cy="24" r="10" fill="var(--accent-2)"/><circle cx="24" cy="24" r="4" fill="var(--ink)"/></svg>AiroBull</span>
+      <span class="logo" style="font-size:1rem"><img src="logo.png" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">AiroBull</span>
       <span><a href="airobull-sales-site.html">Product site</a> &middot; <a href="airobull-investor.html">Investor deck</a></span>
     </div>
     <p class="foot-note">This studio is a front-end preview only: logos stay in your browser and are not uploaded anywhere until you submit the form. Prices and lead times shown are estimates; certification references describe design intent ("designed toward"), not issued certifications.</p>
@@ -449,11 +449,43 @@
   var sideMat, topMat, bottomMat, hornMat, backingMat, faceTexture;
   var viewportReady = false;
 
+  function makeStudioEnvMap() {
+    var size = 128;
+    function grad(topColor, bottomColor) {
+      var c = document.createElement('canvas'); c.width = size; c.height = size;
+      var ctx = c.getContext('2d');
+      var g = ctx.createLinearGradient(0, 0, 0, size);
+      g.addColorStop(0, topColor); g.addColorStop(1, bottomColor);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+      return c;
+    }
+    var sky = '#dfeeff', horizon = '#fdf6ea', floorc = '#c9c2b2';
+    var faces = [
+      grad(horizon, floorc), grad(horizon, floorc),
+      grad(sky, horizon), grad(floorc, floorc),
+      grad(horizon, floorc), grad(horizon, floorc)
+    ];
+    var cubeTex = new THREE.CubeTexture(faces);
+    cubeTex.needsUpdate = true;
+    try {
+      var pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileCubemapShader();
+      var envRT = pmrem.fromCubemap(cubeTex);
+      pmrem.dispose();
+      return envRT.texture;
+    } catch (e) {
+      return cubeTex;
+    }
+  }
+
   function initViewport() {
     if (typeof THREE === 'undefined') { els.loading.textContent = 'Viewport unavailable (no WebGL library loaded).'; return; }
     renderer = new THREE.WebGLRenderer({ canvas: els.canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.ACESFilmicToneMapping) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; }
+    if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.1, 100);
@@ -480,9 +512,12 @@
 
     group = new THREE.Group(); scene.add(group);
 
+    var studioEnv = makeStudioEnvMap();
+    scene.environment = studioEnv;
+
     faceTexture = new THREE.CanvasTexture(texCanvas);
-    sideMat = new THREE.MeshPhysicalMaterial({ color: 0xe4483a, roughness: 0.35, metalness: 0.04, clearcoat: 0.55, clearcoatRoughness: 0.3 });
-    topMat = new THREE.MeshPhysicalMaterial({ map: faceTexture, roughness: 0.3, metalness: 0.02, clearcoat: 0.65, clearcoatRoughness: 0.25 });
+    sideMat = new THREE.MeshPhysicalMaterial({ color: 0xe4483a, roughness: 0.35, metalness: 0.04, clearcoat: 0.55, clearcoatRoughness: 0.3, envMap: studioEnv, envMapIntensity: 0.7 });
+    topMat = new THREE.MeshPhysicalMaterial({ map: faceTexture, roughness: 0.3, metalness: 0.02, clearcoat: 0.65, clearcoatRoughness: 0.25, envMap: studioEnv, envMapIntensity: 0.55 });
     bottomMat = new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 0.7 });
 
     targetMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.16, 64), [sideMat, topMat, bottomMat]);
@@ -490,12 +525,12 @@
     targetMesh.castShadow = true; targetMesh.receiveShadow = true;
     group.add(targetMesh);
 
-    backingMat = new THREE.MeshPhysicalMaterial({ color: 0xe4483a, roughness: 0.4, metalness: 0.03, clearcoat: 0.5 });
+    backingMat = new THREE.MeshPhysicalMaterial({ color: 0xe4483a, roughness: 0.4, metalness: 0.03, clearcoat: 0.5, envMap: studioEnv, envMapIntensity: 0.6 });
     backingTorus = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.22, 20, 56), backingMat);
     backingTorus.position.z = -0.14; backingTorus.castShadow = true;
     group.add(backingTorus);
 
-    hornMat = new THREE.MeshPhysicalMaterial({ color: HORN_COLOR, roughness: 0.3, metalness: 0.05, clearcoat: 0.7 });
+    hornMat = new THREE.MeshPhysicalMaterial({ color: HORN_COLOR, roughness: 0.3, metalness: 0.05, clearcoat: 0.7, envMap: studioEnv, envMapIntensity: 0.8 });
     var hornGeo = new THREE.ConeGeometry(0.11, 0.5, 20);
     hornL = new THREE.Mesh(hornGeo, hornMat);
     hornL.position.set(-0.55, 1.15, -0.05); hornL.rotation.z = 0.55; hornL.rotation.x = -0.25; hornL.castShadow = true;
@@ -515,9 +550,15 @@
     applyBodyColorToModel();
     applySkuScale();
 
+    group.rotation.y = -0.6;
+    hornL.scale.setScalar(0.001); hornR.scale.setScalar(0.001);
+    backingTorus.scale.setScalar(0.001);
+    targetMesh.scale.setScalar(0.001);
+
     viewportReady = true;
     els.loading.style.opacity = '0';
     setTimeout(function () { els.loading.style.display = 'none'; }, 300);
+    playAssemblyIntro();
 
     (function animate() {
       requestAnimationFrame(animate);
@@ -560,6 +601,45 @@
     [sideMat, topMat, bottomMat, backingMat, hornMat].forEach(function (m) { if (m) m.wireframe = on; });
   }
 
+  function tween(duration, onUpdate, onDone) {
+    var start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      onUpdate(eased, p);
+      if (p < 1) requestAnimationFrame(step); else if (onDone) onDone();
+    }
+    requestAnimationFrame(step);
+  }
+
+  function playAssemblyIntro() {
+    tween(900, function (eased) {
+      targetMesh.scale.setScalar(Math.max(eased, 0.001));
+      backingTorus.scale.setScalar(Math.max(eased, 0.001));
+      group.rotation.y = -0.6 * (1 - eased);
+    });
+    setTimeout(function () {
+      tween(700, function (eased) {
+        hornL.scale.setScalar(Math.max(eased, 0.001));
+        hornR.scale.setScalar(Math.max(eased, 0.001));
+      });
+    }, 280);
+  }
+
+  var paintPulseActive = false;
+  function paintPulse() {
+    if (paintPulseActive || !group) return;
+    paintPulseActive = true;
+    var base = group.scale.x;
+    tween(140, function (eased) {
+      group.scale.setScalar(base * (1 + 0.05 * Math.sin(eased * Math.PI)));
+    }, function () {
+      group.scale.setScalar(base);
+      paintPulseActive = false;
+    });
+  }
+
   initViewport();
 
   /* ---------------- configurator controls ---------------- */
@@ -567,6 +647,7 @@
     drawFaceTexture();
     applyBodyColorToModel();
     updateSpec();
+    if (viewportReady) paintPulse();
   }
   [els.body, els.outer, els.middle, els.bullseye].forEach(function (input) {
     input.addEventListener('input', applyColors);
