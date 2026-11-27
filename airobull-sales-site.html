@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>AiroBull</title>
+<title>BANGBANG!BULL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
   /* ---------------------------------------------------------------
      Design plan
@@ -93,16 +93,25 @@
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
-  .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 14px; }
-  .logo {
-    display: flex; align-items: center; gap: 10px;
-    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.15rem;
-    letter-spacing: -0.01em; text-decoration: none; flex: none;
+  .scroll-progress {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 60;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.08s linear;
   }
-  .logo svg, .logo img { width: 34px; height: 34px; flex: none; border-radius: 50%; object-fit: cover; }
-  nav.links { display: flex; gap: 24px; font-size: 0.9rem; font-weight: 500; }
-  nav.links a { text-decoration: none; color: var(--ink-soft); }
+  .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 14px; flex-wrap: nowrap; }
+  .logo {
+    display: flex; align-items: center; gap: 8px;
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.05rem;
+    letter-spacing: -0.01em; text-decoration: none; flex: none; white-space: nowrap;
+  }
+  .logo svg, .logo img { width: 32px; height: 32px; flex: none; border-radius: 50%; object-fit: cover; }
+  nav.links { display: flex; gap: 18px; font-size: 0.86rem; font-weight: 500; flex-wrap: nowrap; white-space: nowrap; }
+  nav.links a { position: relative; text-decoration: none; color: var(--ink-soft); padding-bottom: 3px; }
+  nav.links a::after {
+    content: ""; position: absolute; left: 0; bottom: 0; width: 0; height: 2px;
+    background: var(--accent); transition: width 0.25s ease;
+  }
   nav.links a:hover { color: var(--accent); }
+  nav.links a:hover::after { width: 100%; }
   .nav-cta { display: flex; align-items: center; gap: 10px; }
 
   .lang-switch { display: flex; gap: 4px; background: var(--surface-2); border-radius: 999px; padding: 3px; }
@@ -120,6 +129,15 @@
   .mobile-panel { display: none; flex-direction: column; gap: 14px; padding: 16px 0 20px; border-top: 1px solid var(--line); }
   .mobile-panel a { text-decoration: none; color: var(--ink); font-weight: 500; }
   .mobile-panel.open { display: flex; }
+
+  @media (max-width: 1080px) {
+    nav.links { display: none; }
+    .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  }
+  @media (max-width: 420px) {
+    .logo { font-size: 0.92rem; }
+    .lang-switch { display: none; }
+  }
 
   /* ---------- buttons ---------- */
   .btn {
@@ -154,15 +172,103 @@
   .hero-blob.b1 { width: 320px; height: 320px; background: color-mix(in srgb, var(--accent-2) 55%, transparent); top: -80px; right: 6%; }
   .hero-blob.b2 { width: 260px; height: 260px; background: color-mix(in srgb, var(--accent) 45%, transparent); bottom: -100px; left: 2%; animation-delay: -6s; }
   @keyframes blobDrift { from { transform: translate(0, 0) scale(1); } to { transform: translate(18px, 22px) scale(1.08); } }
-  .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: center; padding-block: 64px 56px; }
+  .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: start; padding-block: 64px 56px; }
+  .hero-grid > div:first-child { padding-top: 6px; }
   @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; padding-block: 40px 32px; } }
   .hero h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); margin-top: 14px; }
   .hero p.lead { font-size: 1.08rem; color: var(--ink-soft); margin-top: 18px; max-width: 46ch; }
   .hero-ctas { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
-  .photo-frame { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); will-change: transform; }
+  .photo-frame { aspect-ratio: 5 / 4; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); will-change: transform; }
   .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
   .photo-frame:hover img { transform: scale(1.04); }
   @media (prefers-reduced-motion: reduce) { .hero-blob { animation: none; } }
+
+  /* ---------- hero dart-throw animation ---------- */
+  .hero-art-wrap { position: relative; display: flex; flex-direction: column; gap: 12px; }
+  .hero-visual { position: relative; }
+  .dart-fx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .impact-ring {
+    position: absolute; left: 79%; top: 54%; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+    border-radius: 50%; border: 2px solid var(--accent-2); opacity: 0;
+    animation: impactPulse 4.8s ease-in-out infinite;
+  }
+  @keyframes impactPulse {
+    0%, 62% { opacity: 0; transform: scale(0.6); }
+    68% { opacity: 0.9; transform: scale(1); }
+    85% { opacity: 0; transform: scale(1.9); }
+    100% { opacity: 0; }
+  }
+  .thrown-ball {
+    position: absolute; left: 79%; top: 54%; width: 16px; height: 16px; margin: -8px 0 0 -8px;
+    border-radius: 50%; box-shadow: 0 3px 7px rgba(0,0,0,0.35); opacity: 0;
+    animation: throwBallA 4.8s cubic-bezier(.32,.64,.3,1) infinite;
+  }
+  .ball-a { background: radial-gradient(circle at 30% 28%, #ffffffaa, transparent 60%), #3f7fd1; animation-delay: 0s; }
+  .ball-b { background: radial-gradient(circle at 30% 28%, #ffffffaa, transparent 60%), #5f9e4d; animation-name: throwBallB; animation-delay: 1.6s; }
+  .ball-c { background: radial-gradient(circle at 30% 28%, #ffffffaa, transparent 60%), #d99a1f; animation-name: throwBallC; animation-delay: 3.2s; }
+
+  @keyframes throwBallA {
+    0% { opacity: 0; transform: translate(-360px, 170px) scale(0.5) rotate(-50deg); }
+    6% { opacity: 1; }
+    46% { transform: translate(-130px, -55px) scale(0.85) rotate(15deg); opacity: 1; }
+    64% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; }
+    69% { transform: translate(0,-6px) scale(1.18); }
+    74% { transform: translate(0,0) scale(1); }
+    88% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(0,0) scale(0.9); }
+  }
+  @keyframes throwBallB {
+    0% { opacity: 0; transform: translate(300px, 150px) scale(0.5) rotate(50deg); }
+    6% { opacity: 1; }
+    46% { transform: translate(110px, -50px) scale(0.85) rotate(-15deg); opacity: 1; }
+    64% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; }
+    69% { transform: translate(0,-6px) scale(1.18); }
+    74% { transform: translate(0,0) scale(1); }
+    88% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(0,0) scale(0.9); }
+  }
+  @keyframes throwBallC {
+    0% { opacity: 0; transform: translate(-220px, -220px) scale(0.5) rotate(-25deg); }
+    6% { opacity: 1; }
+    46% { transform: translate(-80px, -90px) scale(0.85) rotate(10deg); opacity: 1; }
+    64% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; }
+    69% { transform: translate(0,-6px) scale(1.18); }
+    74% { transform: translate(0,0) scale(1); }
+    88% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(0,0) scale(0.9); }
+  }
+  @media (max-width: 640px) { .thrown-ball, .impact-ring { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .thrown-ball, .impact-ring { animation: none; opacity: 0; } }
+
+  /* ---------- hero tech layer: particle net + cursor glow ---------- */
+  .hero-net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.8; }
+  .cursor-glow {
+    position: absolute; width: 320px; height: 320px; border-radius: 50%; z-index: 0;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 24%, transparent) 0%, transparent 70%);
+    transform: translate(-50%, -50%); left: 50%; top: 30%; pointer-events: none;
+    transition: left 0.25s ease-out, top 0.25s ease-out; will-change: left, top;
+  }
+  @media (max-width: 760px), (hover: none) { .cursor-glow { display: none; } }
+
+  /* ---------- 3D tilt on hover ---------- */
+  .tilt { transform-style: preserve-3d; will-change: transform; }
+  @media (hover: none) { .tilt:hover { transform: none !important; } }
+
+  /* ---------- rotating gradient ring on primary CTA ---------- */
+  .btn-glow { position: relative; isolation: isolate; }
+  .btn-glow::before {
+    content: ""; position: absolute; inset: -3px; border-radius: 999px; z-index: -1;
+    background: conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent));
+    opacity: 0; transition: opacity 0.3s ease; animation: spinRing 3.5s linear infinite;
+  }
+  .btn-glow:hover::before { opacity: 0.9; }
+  @keyframes spinRing { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .btn-glow::before { animation: none; } }
+
+  /* ---------- headline word reveal ---------- */
+  .word-reveal { display: inline-block; opacity: 0; transform: translateY(0.4em); filter: blur(4px); animation: wordIn 0.6s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes wordIn { to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+  @media (prefers-reduced-motion: reduce) { .word-reveal { opacity: 1; transform: none; filter: none; animation: none; } }
 
   /* ---------- stat band ---------- */
   .stat-band { background: var(--ink); border-bottom: 1px solid var(--line); }
@@ -205,6 +311,115 @@
   .feature-card h3 { font-size: 1.05rem; }
   .feature-card p { color: var(--ink-soft); font-size: 0.92rem; margin-top: 8px; }
   .feature-card .tag { display: inline-block; margin-top: 12px; font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--accent-2); }
+
+  /* ---------- technology section (scoped dark world within a light page) ---------- */
+  .mono { font-family: "Space Mono", monospace; }
+  .tech-section {
+    position: relative; overflow: hidden; padding-block: 84px;
+    background: #070b13; color: #eef2f8;
+  }
+  .tech-net { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.8; }
+  .tech-inner { position: relative; z-index: 1; }
+  .tech-eyebrow { color: #eab35c; }
+  .tech-h2 { color: #eef2f8; font-size: clamp(1.5rem, 3vw, 2.2rem); margin-top: 10px; }
+  .tech-sub { color: #93a0b8; margin-top: 12px; max-width: 62ch; }
+  .tech-block { margin-top: 44px; }
+  .tech-label { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: #eab35c; margin-bottom: 16px; }
+  .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 44px; }
+  @media (max-width: 860px) { .tech-grid { grid-template-columns: 1fr; gap: 0; } }
+
+  .layer-stack { display: flex; flex-direction: column; gap: 10px; }
+  .tech-section .layer {
+    position: relative; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px 20px;
+    background: rgba(18,26,42,0.55); backdrop-filter: blur(6px); display: flex; justify-content: space-between; align-items: center;
+    gap: 16px; transition: border-color 0.25s ease, background 0.25s ease;
+  }
+  .tech-section .layer:hover { border-color: #eab35c; background: rgba(234,179,92,0.1); }
+  .tech-section .layer .name { font-weight: 700; font-size: 0.95rem; color: #eef2f8; }
+  .tech-section .layer .desc { color: #93a0b8; font-size: 0.83rem; margin-top: 4px; }
+  .tech-section .layer .spec { font-size: 0.7rem; color: #eab35c; white-space: nowrap; }
+
+  .signal-panel { position: relative; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; background: rgba(18,26,42,0.55); padding: 34px 22px; overflow: hidden; }
+  .signal-nodes { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; flex-wrap: wrap; gap: 18px; }
+  .signal-node { text-align: center; flex: 1; min-width: 96px; }
+  .signal-node .dot { width: 13px; height: 13px; border-radius: 50%; background: rgba(18,26,42,1); border: 2px solid #eab35c; margin: 0 auto 8px; }
+  .signal-node.lit .dot { background: #eab35c; animation: dotPulseTech 1.8s ease-in-out infinite; }
+  @keyframes dotPulseTech { 0%,100% { box-shadow: 0 0 0 0 rgba(234,179,92,0.4); } 50% { box-shadow: 0 0 0 9px rgba(234,179,92,0); } }
+  .signal-node .label { font-size: 0.8rem; font-weight: 600; color: #eef2f8; }
+  .signal-line { position: absolute; top: 46px; left: 8%; right: 8%; height: 2px; background: rgba(255,255,255,0.1); z-index: 1; }
+  .signal-line .flow { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #eab35c, transparent); width: 24%; animation: flowMoveTech 3.2s linear infinite; }
+  @keyframes flowMoveTech { from { left: -24%; } to { left: 100%; } }
+  @media (max-width: 760px) { .signal-line { display: none; } }
+
+  .cert-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 560px) { .cert-grid { grid-template-columns: 1fr; } }
+  .cert-card { border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 18px; background: rgba(18,26,42,0.55); }
+  .cert-card .check { width: 28px; height: 28px; border-radius: 50%; background: rgba(234,179,92,0.14); color: #eab35c; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 10px; }
+  .cert-card h3 { font-size: 0.94rem; color: #eef2f8; font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+  .cert-card p { font-size: 0.82rem; color: #93a0b8; margin-top: 6px; }
+  .cert-card .flag { display: inline-block; margin-top: 10px; font-size: 0.64rem; color: #eab35c; border: 1px solid rgba(234,179,92,0.4); padding: 2px 8px; border-radius: 999px; }
+
+  .hud-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .hud-tile { border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; background: rgba(18,26,42,0.55); text-align: center; }
+  .hud-tile .v { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.4rem; color: #eab35c; }
+  .hud-tile .k { font-size: 0.72rem; color: #93a0b8; margin-top: 6px; }
+  @media (prefers-reduced-motion: reduce) { .signal-node.lit .dot { animation: none; } .signal-line .flow { animation: none; opacity: 0.3; } }
+
+  /* ---------- live score toast (fires when a thrown ball lands) ---------- */
+  .score-toast-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  .score-toast {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 8px;
+    background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(6px);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 5px;
+    font-size: 0.76rem; box-shadow: var(--shadow); white-space: nowrap;
+    animation: toastFloat 1.9s ease-out forwards;
+  }
+  .st-avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; flex: none; }
+  .st-info { display: flex; flex-direction: column; line-height: 1.15; }
+  .st-info strong { font-size: 0.78rem; color: var(--ink); }
+  .st-score { font-size: 0.68rem; color: var(--good); font-weight: 700; }
+  .st-rank { font-family: "Space Mono", monospace; font-size: 0.68rem; color: var(--accent-2); font-weight: 700; background: var(--surface-2); padding: 2px 7px; border-radius: 999px; }
+  .lead-toast { border-color: #35e7cf; }
+  .st-avatar.lead { background: #0e3a36; color: #35e7cf; font-size: 0.85rem; }
+  .st-score.lead-value { color: #35e7cf; }
+  .st-rank.lead-tag { color: #04201c; background: #35e7cf; letter-spacing: 0.03em; font-size: 0.6rem; }
+  .workshop-toast { border-color: var(--accent-2); }
+  .st-avatar.workshop { background: var(--surface-2); font-size: 0.95rem; }
+  .st-score.workshop-value { color: var(--ink-soft); font-weight: 600; }
+  @keyframes toastFloat {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    15% { opacity: 1; transform: translate(-50%, -75%) scale(1); }
+    78% { opacity: 1; transform: translate(-50%, -130%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -160%) scale(0.95); }
+  }
+  @media (max-width: 640px) { .score-toast-layer { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .score-toast { display: none; } }
+
+  /* ---------- fixed "trending products" leaderboard, a compact strip below the hero image ---------- */
+  .leaderboard-panel {
+    width: 100%; z-index: 5;
+    background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px);
+    border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px 10px;
+    box-shadow: 0 10px 24px -16px rgba(20,20,15,0.22);
+  }
+  .lb-head { display: flex; align-items: center; gap: 7px; font-size: 0.64rem; letter-spacing: 0.14em; color: var(--accent); margin: 0 0 9px; }
+  .lb-head .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: liveDotPulse 1.6s ease-in-out infinite; flex: none; }
+  @keyframes liveDotPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .lb-head .live-dot { animation: none; } }
+  .lb-list {
+    list-style: none; margin: 0; padding: 0 2px 2px 0; display: flex; flex-direction: column; gap: 8px;
+    max-height: 168px; overflow-y: auto;
+  }
+  .lb-row {
+    display: flex; align-items: flex-start; gap: 7px; font-size: 0.78rem; padding: 5px 6px; border-radius: 8px;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .lb-row.flash { background: color-mix(in srgb, var(--accent-2) 18%, transparent); transform: scale(1.03); }
+  .lb-rank { font-family: "Space Mono", monospace; color: var(--ink-soft); width: 20px; flex: none; font-size: 0.68rem; padding-top: 1px; }
+  .lb-icon { flex: none; }
+  .lb-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: break-word; color: var(--ink); font-weight: 700; line-height: 1.25; }
+  .lb-score { font-family: "Space Mono", monospace; font-weight: 700; color: var(--accent); flex: none; padding-top: 1px; }
 
   /* ---------- steps ---------- */
   .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
@@ -266,14 +481,16 @@
 </head>
 <body>
 
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <header class="site">
   <div class="container nav-row">
-    <a href="#top" class="logo" aria-label="AiroBull home">
+    <a href="#top" class="logo" aria-label="BANGBANG!BULL home">
       <img src="logo.png" alt="">
-      AiroBull
+      BANGBANG!BULL
     </a>
     <nav class="links" id="desktopNav">
       <a href="#product" data-i18n="nav.product"></a>
+      <a href="#technology" data-i18n="nav.tech"></a>
       <a href="#solutions" data-i18n="nav.solutions"></a>
       <a href="airobull-configurator.html" data-i18n="nav.design"></a>
       <a href="#how" data-i18n="nav.how"></a>
@@ -292,6 +509,7 @@
   </div>
   <div class="container mobile-panel" id="mobilePanel">
     <a href="#product" data-i18n="nav.product"></a>
+      <a href="#technology" data-i18n="nav.tech"></a>
     <a href="#solutions" data-i18n="nav.solutions"></a>
     <a href="airobull-configurator.html" data-i18n="nav.design"></a>
     <a href="#how" data-i18n="nav.how"></a>
@@ -302,9 +520,11 @@
 
 <main id="top">
 
-  <section class="hero">
+  <section class="hero" id="heroSection">
+    <canvas id="heroNet" class="hero-net" aria-hidden="true"></canvas>
     <span class="hero-blob b1" aria-hidden="true"></span>
     <span class="hero-blob b2" aria-hidden="true"></span>
+    <span class="cursor-glow" id="cursorGlow" aria-hidden="true"></span>
     <div class="container hero-grid">
       <div>
         <p class="eyebrow" data-i18n="hero.eyebrow"></p>
@@ -313,10 +533,28 @@
         <div class="hero-ctas">
           <a href="#contact" class="btn btn-primary btn-glow" data-i18n="hero.cta1"></a>
           <a href="#product" class="btn btn-ghost" data-i18n="hero.cta2"></a>
+          <button type="button" class="btn btn-ghost sound-btn" id="soundToggle" aria-pressed="false">
+            <span aria-hidden="true">&#128263;</span> <span id="soundLabel">Sound off</span>
+          </button>
         </div>
       </div>
-      <div class="photo-frame" id="heroPhoto">
-        <img src="logo.png" alt="AiroBull inflatable bull dart target with kids playing outdoors">
+      <div class="hero-art-wrap">
+        <div class="hero-visual">
+          <div class="photo-frame" id="heroPhoto">
+            <img src="logo.png" alt="BANGBANG!BULL inflatable bull dart target with kids playing outdoors">
+          </div>
+          <div class="dart-fx" aria-hidden="true">
+            <span class="impact-ring"></span>
+            <span class="thrown-ball ball-a" data-ball="a"></span>
+            <span class="thrown-ball ball-b" data-ball="b"></span>
+            <span class="thrown-ball ball-c" data-ball="c"></span>
+          </div>
+          <div class="score-toast-layer" id="scoreToastLayer" aria-hidden="true"></div>
+        </div>
+        <aside class="leaderboard-panel" aria-label="Live product leaderboard">
+          <p class="lb-head mono"><span class="live-dot" aria-hidden="true"></span>TRENDING NOW</p>
+          <ol class="lb-list" id="lbList"></ol>
+        </aside>
       </div>
     </div>
   </section>
@@ -361,26 +599,89 @@
         <p data-i18n="product.desc"></p>
       </div>
       <div class="feature-grid">
-        <div class="feature-card reveal">
+        <div class="feature-card reveal tilt">
           <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="var(--accent)" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="var(--accent)"/></svg></div>
           <h3 data-i18n="product.f1.t"></h3>
           <p data-i18n="product.f1.d"></p>
         </div>
-        <div class="feature-card reveal">
+        <div class="feature-card reveal tilt">
           <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2v6M12 16v6M2 12h6M16 12h6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3" stroke="var(--accent)" stroke-width="2"/></svg></div>
           <h3 data-i18n="product.f2.t"></h3>
           <p data-i18n="product.f2.d"></p>
         </div>
-        <div class="feature-card reveal">
+        <div class="feature-card reveal tilt">
           <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5Z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg></div>
           <h3 data-i18n="product.f3.t"></h3>
           <p data-i18n="product.f3.d"></p>
           <span class="tag" data-i18n="product.f3.tag"></span>
         </div>
-        <div class="feature-card reveal">
+        <div class="feature-card reveal tilt">
           <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 7h13l4 4v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="17.5" r="1.5" fill="var(--accent)"/><circle cx="17.5" cy="17.5" r="1.5" fill="var(--accent)"/></svg></div>
           <h3 data-i18n="product.f4.t"></h3>
           <p data-i18n="product.f4.d"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech-section" id="technology">
+    <canvas id="techNet" class="tech-net" aria-hidden="true"></canvas>
+    <div class="container tech-inner">
+      <div class="section-head reveal">
+        <p class="eyebrow tech-eyebrow" data-i18n="tech.eyebrow"></p>
+        <h2 class="tech-h2" data-i18n="tech.title"></h2>
+        <p class="tech-sub" data-i18n="tech.desc"></p>
+      </div>
+
+      <div class="tech-block reveal">
+        <p class="tech-label mono" data-i18n="tech.materialLabel"></p>
+        <div class="layer-stack">
+          <div class="layer">
+            <div><div class="name" data-i18n="tech.layer1.t"></div><div class="desc" data-i18n="tech.layer1.d"></div></div>
+            <span class="spec mono">L-01</span>
+          </div>
+          <div class="layer">
+            <div><div class="name" data-i18n="tech.layer2.t"></div><div class="desc" data-i18n="tech.layer2.d"></div></div>
+            <span class="spec mono">L-02</span>
+          </div>
+          <div class="layer">
+            <div><div class="name" data-i18n="tech.layer3.t"></div><div class="desc" data-i18n="tech.layer3.d"></div></div>
+            <span class="spec mono">L-03</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tech-block reveal">
+        <p class="tech-label mono" data-i18n="tech.threadLabel"></p>
+        <div class="signal-panel">
+          <div class="signal-line"><div class="flow"></div></div>
+          <div class="signal-nodes">
+            <div class="signal-node"><div class="dot"></div><div class="label" data-i18n="tech.node1"></div></div>
+            <div class="signal-node"><div class="dot"></div><div class="label" data-i18n="tech.node2"></div></div>
+            <div class="signal-node"><div class="dot"></div><div class="label" data-i18n="tech.node3"></div></div>
+            <div class="signal-node"><div class="dot"></div><div class="label" data-i18n="tech.node4"></div></div>
+            <div class="signal-node"><div class="dot"></div><div class="label" data-i18n="tech.node5"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tech-grid">
+        <div class="tech-block reveal">
+          <p class="tech-label mono" data-i18n="tech.safetyLabel"></p>
+          <div class="cert-grid">
+            <div class="cert-card"><div class="check">&#10003;</div><h3>EN71</h3><p data-i18n="tech.cert1"></p><span class="flag mono" data-i18n="tech.flag"></span></div>
+            <div class="cert-card"><div class="check">&#10003;</div><h3>CPSIA</h3><p data-i18n="tech.cert2"></p><span class="flag mono" data-i18n="tech.flag"></span></div>
+            <div class="cert-card"><div class="check">&#10003;</div><h3>ASTM F963</h3><p data-i18n="tech.cert3"></p><span class="flag mono" data-i18n="tech.flag"></span></div>
+          </div>
+        </div>
+        <div class="tech-block reveal">
+          <p class="tech-label mono" data-i18n="tech.platformLabel"></p>
+          <div class="hud-grid">
+            <div class="hud-tile"><div class="v num" data-countup="4">0</div><div class="k" data-i18n="tech.hud1"></div></div>
+            <div class="hud-tile"><div class="v num"><span data-countup="60" data-prefix="&lt;">0</span>s</div><div class="k" data-i18n="tech.hud2"></div></div>
+            <div class="hud-tile"><div class="v num" data-countup="200" data-suffix="+">0</div><div class="k" data-i18n="tech.hud3"></div></div>
+            <div class="hud-tile"><div class="v num" data-countup="4" data-suffix="-day">0</div><div class="k" data-i18n="tech.hud4"></div></div>
+          </div>
         </div>
       </div>
     </div>
@@ -393,10 +694,10 @@
         <h2 data-i18n="how.title"></h2>
       </div>
       <div class="steps">
-        <div class="step reveal"><h3 data-i18n="how.s1.t"></h3><p data-i18n="how.s1.d"></p></div>
-        <div class="step reveal"><h3 data-i18n="how.s2.t"></h3><p data-i18n="how.s2.d"></p></div>
-        <div class="step reveal"><h3 data-i18n="how.s3.t"></h3><p data-i18n="how.s3.d"></p></div>
-        <div class="step reveal"><h3 data-i18n="how.s4.t"></h3><p data-i18n="how.s4.d"></p></div>
+        <div class="step reveal tilt"><h3 data-i18n="how.s1.t"></h3><p data-i18n="how.s1.d"></p></div>
+        <div class="step reveal tilt"><h3 data-i18n="how.s2.t"></h3><p data-i18n="how.s2.d"></p></div>
+        <div class="step reveal tilt"><h3 data-i18n="how.s3.t"></h3><p data-i18n="how.s3.d"></p></div>
+        <div class="step reveal tilt"><h3 data-i18n="how.s4.t"></h3><p data-i18n="how.s4.d"></p></div>
       </div>
     </div>
   </section>
@@ -449,7 +750,7 @@
         <h2 data-i18n="pricing.title"></h2>
       </div>
       <div class="pricing-grid">
-        <div class="plan reveal">
+        <div class="plan reveal tilt">
           <h3 data-i18n="plan1.t"></h3>
           <p class="price"><span data-i18n="plan1.price"></span> <small data-i18n="plan1.sub"></small></p>
           <ul>
@@ -460,7 +761,7 @@
           </ul>
           <a href="#contact" class="btn btn-ghost btn-sm" data-i18n="plan1.cta"></a>
         </div>
-        <div class="plan featured reveal" data-badge="Popular" data-i18n-badge="plan.badge">
+        <div class="plan featured reveal tilt" data-badge="Popular" data-i18n-badge="plan.badge">
           <h3 data-i18n="plan2.t"></h3>
           <p class="price"><span data-i18n="plan2.price"></span> <small data-i18n="plan2.sub"></small></p>
           <ul>
@@ -471,7 +772,7 @@
           </ul>
           <a href="#contact" class="btn btn-primary btn-sm" data-i18n="plan2.cta"></a>
         </div>
-        <div class="plan reveal">
+        <div class="plan reveal tilt">
           <h3 data-i18n="plan3.t"></h3>
           <p class="price"><span data-i18n="plan3.price"></span> <small data-i18n="plan3.sub"></small></p>
           <ul>
@@ -493,7 +794,7 @@
         <h2 data-i18n-html="contact.title"></h2>
         <p data-i18n="contact.desc"></p>
         <div class="contact-points">
-          <div class="copyline"><span>hello@airobull.demo</span><button class="copy-btn" data-copy="hello@airobull.demo" data-i18n="contact.copy"></button></div>
+          <div class="copyline"><span>hello@bangbangbull.demo</span><button class="copy-btn" data-copy="hello@bangbangbull.demo" data-i18n="contact.copy"></button></div>
           <div class="copyline"><span>+86 400-000-0000</span><button class="copy-btn" data-copy="+86 400-000-0000" data-i18n="contact.copy"></button></div>
         </div>
       </div>
@@ -524,9 +825,9 @@
     <div class="foot-row">
       <a href="#top" class="logo" style="font-size:1rem">
         <img src="logo.png" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">
-        AiroBull
+        BANGBANG!BULL
       </a>
-      <span>© 2026 AiroBull · <span data-i18n="footer.tagline"></span></span>
+      <span>© 2026 BANGBANG!BULL · <span data-i18n="footer.tagline"></span></span>
       <a href="airobull-investor.html" style="text-decoration:underline;color:var(--accent)" data-i18n="footer.investorLink"></a>
     </div>
     <p class="foot-note" data-i18n="footer.note"></p>
@@ -537,21 +838,21 @@
 (function () {
   var translations = {
     en: {
-      nav: { product: "Product", solutions: "Solutions", design: "Design Studio", how: "How it works", pricing: "Plans", contact: "Contact", cta: "Book a demo", menu: "Open menu" },
+      nav: { product: "Product", tech: "Technology", solutions: "Solutions", design: "Design Studio", how: "How it works", pricing: "Plans", contact: "Contact", cta: "Book a demo", menu: "Open menu" },
       hero: {
-        eyebrow: "Safety-First Play · Schools · Families · Operators &amp; Events",
+        eyebrow: "Safety-First Play · Schools · Families · Operators & Events",
         h1: "Make every playground<br>a bullseye.",
-        lead: "AiroBull is a soft, app-scored inflatable dart target built for school PE budgets, the family gift market, and event operators — one platform, three growth tracks.",
+        lead: "BANGBANG!BULL is a soft, app-scored inflatable dart target built for school PE budgets, the family gift market, and event operators — one platform, three growth tracks.",
         cta1: "Book a demo", cta2: "Explore the product"
       },
       stat: {
         setup: { cap: "Electric-pump setup time — no tools, no truck" },
         safety: { cap: "Sharp points — foam Velcro balls only" },
         rebook: { cap: "Pilot rebooking rate across 3 operator camps" },
-        footnote: "Figures reflect AiroBull's own early pilot program results, not independent lab testing or audited data."
+        footnote: "Figures reflect BANGBANG!BULL's own early pilot program results, not independent lab testing or audited data."
       },
       problem: {
-        eyebrow: "Why AiroBull",
+        eyebrow: "Why BANGBANG!BULL",
         title: "Throwing games were never designed<br>for today's playground.",
         item1: { t: "Dangerous", d: "Steel-tip darts create avoidable eye and face injury risk." },
         item2: { t: "Inaccessible", d: "$100+ boards are heavy, wall-mounted and built for fixed indoor play." },
@@ -559,10 +860,10 @@
         item4: { t: "Hard to prove results", d: "Trade shows and team events spend the budget, but struggle to show how much engagement an activation actually drove." }
       },
       product: {
-        eyebrow: "Product", title: "Meet AiroBull",
+        eyebrow: "Product", title: "Meet BANGBANG!BULL",
         desc: "A commercial inflatable dart target across 4 sizes — from a living-room Nano to a 2-meter Pro — built around one safety-first material and one app-scoring system.",
         f1: { t: "Safety-first material", d: "Zero sharp points — foam Velcro balls only, on a patent-pending high-grip target surface built for kids." },
-        f2: { t: "App-enabled scoring &amp; battles", d: "Scan to join, battle friends, and climb a live leaderboard that keeps players coming back." },
+        f2: { t: "App-enabled scoring & battles", d: "Scan to join, battle friends, and climb a live leaderboard that keeps players coming back." },
         f3: { t: "Zone Intelligence", d: "For larger installs used at trade shows and corporate events, target zones double as qualifying questions — every throw captures one piece of real intent.", tag: "For Operators & Events" },
         f4: { t: "One-person setup, no truck", d: "The whole kit packs into a backpack — one person handles transport, setup and pickup; full-service delivery is available for enterprise bookings." }
       },
@@ -570,21 +871,21 @@
         eyebrow: "How it works", title: "From choosing a size to game day, in four steps",
         s1: { t: "Choose your size", d: "Nano for home, School or Pro for institutions and events." },
         s2: { t: "Set up in under 60 seconds", d: "Electric pump, no tools, no truck required." },
-        s3: { t: "Play &amp; compete", d: "Scan to join the app, battle friends, and — for events — capture Zone Intelligence data." },
+        s3: { t: "Play & compete", d: "Scan to join the app, battle friends, and — for events — capture Zone Intelligence data." },
         s4: { t: "Track the results", d: "Leaderboards for players, a full engagement report for school and event accounts." }
       },
       solutions: { eyebrow: "Solutions", title: "Built for three growth tracks" },
       tabs: { schools: "Schools", families: "Families", operators: "Operators & Events" },
       panel: {
-        schools: { t: "Turn PE budgets into a standing order", d: "~40,000 K–12 schools already fund giant lawn games through PTA and PE budgets. AiroBull is designed toward EN71, CPSIA and ASTM F963 safety standards, so it's an easy yes for a district buyer.", statNum: "$700/year", statDesc: "School annual plan — Pro-size unit, safety documentation, and a yearly engagement report." },
-        families: { t: "Hit the gift-purchase sweet spot", d: "At $29–$149, AiroBull sits exactly where birthday and holiday gift budgets land — and the app leaderboard keeps kids coming back long after the box is opened.", statNum: "$29–$149", statDesc: "Retail price range across the Nano and Home SKUs, in the gift-purchase sweet spot." },
+        schools: { t: "Turn PE budgets into a standing order", d: "~40,000 K–12 schools already fund giant lawn games through PTA and PE budgets. BANGBANG!BULL is designed toward EN71, CPSIA and ASTM F963 safety standards, so it's an easy yes for a district buyer.", statNum: "$700/year", statDesc: "School annual plan — Pro-size unit, safety documentation, and a yearly engagement report." },
+        families: { t: "Hit the gift-purchase sweet spot", d: "At $29–$149, BANGBANG!BULL sits exactly where birthday and holiday gift budgets land — and the app leaderboard keeps kids coming back long after the box is opened.", statNum: "$29–$149", statDesc: "Retail price range across the Nano and Home SKUs, in the gift-purchase sweet spot." },
         operators: { t: "One platform for parties, trade shows and team days", d: "Rental operators already see a 4-day payback and an 80% pilot rebooking rate. For corporate bookings, Zone Intelligence turns the same target into a lead-capture tool for trade shows and team-building days.", statNum: "80%", statDesc: "Pilot rebooking rate across 3 operator camps — plus Zone Intelligence for corporate and trade-show bookings." }
       },
       pricing: { eyebrow: "Plans", title: "Pick the track that fits you" },
       "plan.badge": "Popular",
-      plan1: { t: "Home &amp; Family", price: "$29–$149", sub: "/ per unit", li1: "Nano (0.8m) or Home (1.2–1.5m) size", li2: "App scoring &amp; leaderboard included", li3: "Ball refill packs from $15", li4: "Ships direct to your door", cta: "Shop now" },
-      plan2: { t: "School Program", price: "$700/year", sub: "/ School or Pro SKU", li1: "School/Pro-size unit (1.5m+)", li2: "Designed toward EN71, CPSIA &amp; ASTM F963", li3: "Annual engagement report", li4: "PTA / PE budget-friendly billing", cta: "Request a quote" },
-      plan3: { t: "Operator &amp; Event Partner", price: "From $120/day", sub: "/ rental or licensed partnership", li1: "Pro-size rental, 4-day typical payback", li2: "Optional Zone Intelligence for corporate &amp; trade-show bookings", li3: "Full delivery, setup &amp; pickup service", li4: "Licensed partnership available for local operators", cta: "Talk to partnerships" },
+      plan1: { t: "Home & Family", price: "$29–$149", sub: "/ per unit", li1: "Nano (0.8m) or Home (1.2–1.5m) size", li2: "App scoring & leaderboard included", li3: "Ball refill packs from $15", li4: "Ships direct to your door", cta: "Shop now" },
+      plan2: { t: "School Program", price: "$700/year", sub: "/ School or Pro SKU", li1: "School/Pro-size unit (1.5m+)", li2: "Designed toward EN71, CPSIA & ASTM F963", li3: "Annual engagement report", li4: "PTA / PE budget-friendly billing", cta: "Request a quote" },
+      plan3: { t: "Operator & Event Partner", price: "From $120/day", sub: "/ rental or licensed partnership", li1: "Pro-size rental, 4-day typical payback", li2: "Optional Zone Intelligence for corporate & trade-show bookings", li3: "Full delivery, setup & pickup service", li4: "Licensed partnership available for local operators", cta: "Talk to partnerships" },
       contact: {
         eyebrow: "Contact", title: "Ready to make your playground<br>a bullseye too?",
         desc: "Leave your details and we'll confirm the specifics and pricing within one business day.", copy: "Copy"
@@ -595,28 +896,44 @@
         msg: "Details (optional)", msgPh: "Tell us about your school, event or rental plans", submit: "Send inquiry",
         success: "Thanks — we've received your inquiry and will be in touch soon."
       },
+      tech: {
+        eyebrow: "Technology · Flexible Manufacturing",
+        title: "Engineered to be thrown. Built to be configured.",
+        desc: "One safety-first material. One app. One flexible line that builds every size, color and logo — without new tooling.",
+        materialLabel: "Material", layer1: { t: "Outer shell", d: "Ripstop PVC, built for repeated inflate/deflate cycles and outdoor exposure." },
+        layer2: { t: "Impact-dispersion core", d: "Air-cushioned chamber that absorbs throw impact across the whole face." },
+        layer3: { t: "High-grip target face", d: "Patent-pending surface tuned for foam Velcro balls — zero sharp points, by design." },
+        threadLabel: "Digital Thread", node1: "Target", node2: "Scan", node3: "App", node4: "Leaderboard", node5: "Report",
+        safetyLabel: "Safety",
+        cert1: "EU toy safety standard — mechanical, physical and material requirements.",
+        cert2: "US Consumer Product Safety Improvement Act requirements for children's products.",
+        cert3: "US standard consumer safety specification for toy safety.",
+        flag: "DESIGNED TOWARD",
+        platformLabel: "By the numbers",
+        hud1: "SKU sizes, one platform", hud2: "Electric-pump setup", hud3: "Event life, Pro unit", hud4: "Typical Pro payback"
+      },
       footer: {
         tagline: "Making every playground a bullseye",
-        note: "Pilot figures and certification references on this page reflect AiroBull's own early testing and product design goals; certification language describes design intent (“designed toward”), not issued certifications. See final product documentation for details.",
+        note: "Pilot figures and certification references on this page reflect BANGBANG!BULL's own early testing and product design goals; certification language describes design intent (“designed toward”), not issued certifications. See final product documentation for details.",
         investorLink: "For investors →"
       }
     },
     zh: {
-      nav: { product: "产品", solutions: "解决方案", design: "设计工坊", how: "使用流程", pricing: "合作方案", contact: "联系我们", cta: "预约演示", menu: "打开菜单" },
+      nav: { product: "产品", tech: "技术", solutions: "解决方案", design: "设计工坊", how: "使用流程", pricing: "合作方案", contact: "联系我们", cta: "预约演示", menu: "打开菜单" },
       hero: {
         eyebrow: "安全材质优先 · 学校 · 家庭 · 活动运营商",
         h1: "让每一个场地，<br>都成为靶心",
-        lead: "AiroBull 是一款无尖头、App记分的充气飞镖靶，专为学校体育预算、家庭礼品市场和活动运营商打造——同一套设备，三条增长线。",
+        lead: "BANGBANG!BULL 是一款无尖头、App记分的充气飞镖靶，专为学校体育预算、家庭礼品市场和活动运营商打造——同一套设备，三条增长线。",
         cta1: "预约演示", cta2: "了解产品"
       },
       stat: {
         setup: { cap: "电动泵安装时间 —— 无需工具，无需卡车" },
         safety: { cap: "尖头数量 —— 全程使用魔术贴泡棉球" },
         rebook: { cap: "3个运营商试点项目的复租率" },
-        footnote: "以上数据来自 AiroBull 自身早期试点项目结果，非第三方实验室检测或审计数据。"
+        footnote: "以上数据来自 BANGBANG!BULL 自身早期试点项目结果，非第三方实验室检测或审计数据。"
       },
       problem: {
-        eyebrow: "为什么需要 AiroBull",
+        eyebrow: "为什么需要 BANGBANG!BULL",
         title: "传统飞镖靶，<br>从没为今天的场地设计过",
         item1: { t: "危险", d: "钢制镖头存在可避免的眼部和面部受伤风险。" },
         item2: { t: "门槛高", d: "100美元以上的靶子又重又要上墙固定，只能在室内玩。" },
@@ -624,7 +941,7 @@
         item4: { t: "效果难以证明", d: "企业展会和团建花了预算，却很难说清互动环节到底带来了多少真实参与度。" }
       },
       product: {
-        eyebrow: "产品", title: "认识 AiroBull",
+        eyebrow: "产品", title: "认识 BANGBANG!BULL",
         desc: "一套4种尺寸的商用充气飞镖靶——从家用的Nano到2米的Pro尺寸——核心是同一套安全材质和App计分系统。",
         f1: { t: "安全材质靶面", d: "无尖头设计，全程使用魔术贴泡棉球，专利申请中的高摩擦靶面，专为儿童设计。" },
         f2: { t: "App计分 + 对战排行榜", d: "扫码即可加入，和朋友对战，登上实时排行榜，持续带来重复参与。" },
@@ -641,7 +958,7 @@
       solutions: { eyebrow: "解决方案", title: "为三条增长线单独设计" },
       tabs: { schools: "学校", families: "家庭", operators: "活动运营商与企业活动" },
       panel: {
-        schools: { t: "把体育预算变成常态化采购", d: "约4万所K-12学校的PTA和体育预算，本来就在为大型草坪游戏付费。AiroBull 的设计目标覆盖EN71、CPSIA、ASTM F963安全标准，对校方采购来说是一个容易点头的选择。", statNum: "$700/年", statDesc: "学校年度合约 —— 含Pro尺寸设备、安全认证资料与年度参与报告。" },
+        schools: { t: "把体育预算变成常态化采购", d: "约4万所K-12学校的PTA和体育预算，本来就在为大型草坪游戏付费。BANGBANG!BULL 的设计目标覆盖EN71、CPSIA、ASTM F963安全标准，对校方采购来说是一个容易点头的选择。", statNum: "$700/年", statDesc: "学校年度合约 —— 含Pro尺寸设备、安全认证资料与年度参与报告。" },
         families: { t: "精准命中送礼消费甜蜜点", d: "$29–$149 的价格带正好落在生日和节日礼物预算区间——App排行榜能让孩子在拆箱之后持续反复回来玩。", statNum: "$29–$149", statDesc: "Nano和Home两款零售价区间，正落在送礼消费甜蜜点。" },
         operators: { t: "一套设备覆盖派对、展会和团建", d: "租赁运营商已经能做到4天回本和80%的试点复租率。面向企业客户时，Zone Intelligence 能让同一块靶子在展会和团建场景下变成一个线索采集工具。", statNum: "80%", statDesc: "3个运营商试点项目的复租率——企业与展会客户可叠加使用Zone Intelligence。" }
       },
@@ -660,9 +977,25 @@
         msg: "补充说明（可选）", msgPh: "告诉我们你的学校、活动或租赁计划", submit: "提交咨询",
         success: "已收到你的咨询，我们会尽快与你联系。"
       },
+      tech: {
+        eyebrow: "技术 · 柔性制造",
+        title: "为投掷而生，为定制而建。",
+        desc: "一套安全材质，一个App，一条无需新增工装、就能做出任意尺寸/颜色/Logo的柔性产线。",
+        materialLabel: "材质", layer1: { t: "外层壳体", d: "防撕裂PVC材质，经得起反复充放气和户外暴晒。" },
+        layer2: { t: "缓冲核心层", d: "充气缓冲腔体，把投掷冲击分散到整个靶面。" },
+        layer3: { t: "高摩擦靶面", d: "专利申请中的材质，专为魔术贴泡棉球设计——无尖头，从设计上就保证安全。" },
+        threadLabel: "数字线程", node1: "靶面", node2: "扫码", node3: "App", node4: "排行榜", node5: "数据报告",
+        safetyLabel: "安全",
+        cert1: "欧盟玩具安全标准——机械、物理与材料要求。",
+        cert2: "美国消费品安全改进法案对儿童产品的要求。",
+        cert3: "美国玩具安全标准规范。",
+        flag: "设计目标",
+        platformLabel: "关键数据",
+        hud1: "SKU尺寸，同一平台", hud2: "电动泵安装时间", hud3: "Pro设备活动寿命", hud4: "Pro设备典型回本周期"
+      },
       footer: {
         tagline: "让每一个场地都成为靶心",
-        note: "页面中引用的试点数据与认证相关信息，均为 AiroBull 自身早期测试与产品设计目标；认证表述为“设计目标”，并非已取得的认证，具体以最终产品资料为准。",
+        note: "页面中引用的试点数据与认证相关信息，均为 BANGBANG!BULL 自身早期测试与产品设计目标；认证表述为“设计目标”，并非已取得的认证，具体以最终产品资料为准。",
         investorLink: "面向投资人 →"
       }
     },
@@ -671,17 +1004,17 @@
       hero: {
         eyebrow: "Sicheres Spiel zuerst · Schulen · Familien · Betreiber & Events",
         h1: "Verwandeln Sie jeden Spielplatz<br>in eine Zielscheibe.",
-        lead: "AiroBull ist ein weiches, App-gewertetes aufblasbares Dart-Ziel für Schulsportbudgets, den Familien-Geschenkmarkt und Eventbetreiber – eine Plattform, drei Wachstumswege.",
+        lead: "BANGBANG!BULL ist ein weiches, App-gewertetes aufblasbares Dart-Ziel für Schulsportbudgets, den Familien-Geschenkmarkt und Eventbetreiber – eine Plattform, drei Wachstumswege.",
         cta1: "Demo buchen", cta2: "Produkt entdecken"
       },
       stat: {
         setup: { cap: "Aufbauzeit mit Elektropumpe – keine Werkzeuge, kein Lkw" },
         safety: { cap: "Spitzen Teile – nur Klett-Schaumstoffbälle" },
         rebook: { cap: "Wiederbuchungsrate aus 3 Betreiber-Pilotprogrammen" },
-        footnote: "Die Werte stammen aus eigenen frühen Pilotprogrammen von AiroBull, nicht aus unabhängigen Labortests oder geprüften Daten."
+        footnote: "Die Werte stammen aus eigenen frühen Pilotprogrammen von BANGBANG!BULL, nicht aus unabhängigen Labortests oder geprüften Daten."
       },
       problem: {
-        eyebrow: "Warum AiroBull",
+        eyebrow: "Warum BANGBANG!BULL",
         title: "Wurfspiele wurden nie<br>für den heutigen Spielplatz entwickelt.",
         item1: { t: "Gefährlich", d: "Stahlspitzen-Darts bergen vermeidbare Verletzungsrisiken für Augen und Gesicht." },
         item2: { t: "Unzugänglich", d: "Boards ab $100 sind schwer, wandmontiert und nur für den festen Innenbereich gedacht." },
@@ -689,7 +1022,7 @@
         item4: { t: "Ergebnisse schwer nachweisbar", d: "Messen und Teamevents geben Budget aus, können aber kaum zeigen, wie viel Engagement eine Aktivierung tatsächlich gebracht hat." }
       },
       product: {
-        eyebrow: "Produkt", title: "AiroBull im Überblick",
+        eyebrow: "Produkt", title: "BANGBANG!BULL im Überblick",
         desc: "Ein kommerzielles aufblasbares Dart-Ziel in 4 Größen – vom Wohnzimmer-Nano bis zum 2-Meter-Pro – aufgebaut auf einem sicheren Material und einem App-Wertungssystem.",
         f1: { t: "Sicherheitsmaterial", d: "Keine spitzen Teile – nur Klett-Schaumstoffbälle, auf einer zum Patent angemeldeten griffigen Zieloberfläche für Kinder." },
         f2: { t: "App-Wertung & Duelle", d: "Per Scan beitreten, gegen Freunde antreten und in einer Live-Rangliste aufsteigen – das bringt Spieler zurück." },
@@ -706,8 +1039,8 @@
       solutions: { eyebrow: "Lösungen", title: "Für drei Wachstumswege entwickelt" },
       tabs: { schools: "Schulen", families: "Familien", operators: "Betreiber & Events" },
       panel: {
-        schools: { t: "PE-Budgets in eine feste Bestellung verwandeln", d: "Rund 40.000 K-12-Schulen finanzieren über PTA- und Sportbudgets bereits große Rasenspiele. AiroBull ist auf die Sicherheitsstandards EN71, CPSIA und ASTM F963 ausgelegt – eine einfache Entscheidung für Schuleinkäufer.", statNum: "$700/Jahr", statDesc: "Jährlicher Schulplan – inkl. Pro-Gerät, Sicherheitsunterlagen und Jahresbericht." },
-        families: { t: "Den Geschenk-Sweet-Spot treffen", d: "Mit $29–$149 liegt AiroBull genau im Budget für Geburtstags- und Feiertagsgeschenke – die App-Rangliste sorgt dafür, dass Kinder auch nach dem Auspacken immer wieder spielen.", statNum: "$29–$149", statDesc: "Einzelhandelspreisspanne für Nano und Home, genau im Geschenk-Sweet-Spot." },
+        schools: { t: "PE-Budgets in eine feste Bestellung verwandeln", d: "Rund 40.000 K-12-Schulen finanzieren über PTA- und Sportbudgets bereits große Rasenspiele. BANGBANG!BULL ist auf die Sicherheitsstandards EN71, CPSIA und ASTM F963 ausgelegt – eine einfache Entscheidung für Schuleinkäufer.", statNum: "$700/Jahr", statDesc: "Jährlicher Schulplan – inkl. Pro-Gerät, Sicherheitsunterlagen und Jahresbericht." },
+        families: { t: "Den Geschenk-Sweet-Spot treffen", d: "Mit $29–$149 liegt BANGBANG!BULL genau im Budget für Geburtstags- und Feiertagsgeschenke – die App-Rangliste sorgt dafür, dass Kinder auch nach dem Auspacken immer wieder spielen.", statNum: "$29–$149", statDesc: "Einzelhandelspreisspanne für Nano und Home, genau im Geschenk-Sweet-Spot." },
         operators: { t: "Eine Plattform für Partys, Messen und Teamevents", d: "Vermietbetreiber erzielen bereits eine Amortisation in 4 Tagen und eine Pilot-Wiederbuchungsrate von 80 %. Für Firmenkunden macht Zone Intelligence aus demselben Ziel ein Lead-Erfassungstool für Messen und Teamevents.", statNum: "80 %", statDesc: "Wiederbuchungsrate aus 3 Betreiber-Pilotprogrammen – plus Zone Intelligence für Firmen- und Messebuchungen." }
       },
       pricing: { eyebrow: "Konditionen", title: "Wählen Sie den passenden Weg" },
@@ -725,9 +1058,25 @@
         msg: "Details (optional)", msgPh: "Erzählen Sie uns von Ihrer Schule, Ihrem Event oder Ihren Vermietplänen", submit: "Anfrage senden",
         success: "Vielen Dank – wir haben Ihre Anfrage erhalten und melden uns in Kürze."
       },
+      tech: {
+        eyebrow: "Technologie · Flexible Fertigung",
+        title: "Entwickelt zum Werfen. Gebaut zum Konfigurieren.",
+        desc: "Ein sicheres Material. Eine App. Eine flexible Linie, die jede Größe, Farbe und jedes Logo baut — ohne neue Werkzeuge.",
+        materialLabel: "Material", layer1: { t: "Außenhülle", d: "Reißfestes PVC, ausgelegt auf wiederholte Auf-/Abbauzyklen und Außeneinsatz." },
+        layer2: { t: "Aufprall-Dämpfungskern", d: "Luftgepolsterte Kammer, die den Wurfaufprall über die gesamte Fläche verteilt." },
+        layer3: { t: "Griffige Zieloberfläche", d: "Zum Patent angemeldete Oberfläche für Klett-Schaumstoffbälle — keine spitzen Teile, by Design." },
+        threadLabel: "Digitaler Thread", node1: "Ziel", node2: "Scan", node3: "App", node4: "Rangliste", node5: "Bericht",
+        safetyLabel: "Sicherheit",
+        cert1: "EU-Spielzeugsicherheitsnorm — mechanische, physikalische und materielle Anforderungen.",
+        cert2: "Anforderungen des US Consumer Product Safety Improvement Act für Kinderprodukte.",
+        cert3: "US-Norm für die Sicherheitsspezifikation von Spielzeug.",
+        flag: "AUSGELEGT AUF",
+        platformLabel: "In Zahlen",
+        hud1: "SKU-Größen, eine Plattform", hud2: "Aufbau mit Elektropumpe", hud3: "Event-Lebensdauer, Pro-Gerät", hud4: "Typische Amortisation, Pro"
+      },
       footer: {
         tagline: "Jeden Spielplatz zur Zielscheibe machen",
-        note: "Pilotdaten und Zertifizierungsangaben auf dieser Seite spiegeln eigene frühe Tests und Designziele von AiroBull wider; Zertifizierungsangaben beschreiben die Designabsicht („ausgelegt auf“), keine erteilten Zertifizierungen. Details siehe finale Produktdokumentation.",
+        note: "Pilotdaten und Zertifizierungsangaben auf dieser Seite spiegeln eigene frühe Tests und Designziele von BANGBANG!BULL wider; Zertifizierungsangaben beschreiben die Designabsicht („ausgelegt auf“), keine erteilten Zertifizierungen. Details siehe finale Produktdokumentation.",
         investorLink: "Für Investoren →"
       }
     }
@@ -826,6 +1175,343 @@
   });
 
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hoverCapable = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+
+  /* scroll progress bar */
+  var scrollBar = document.getElementById('scrollProgress');
+  if (scrollBar) {
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement;
+      var pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+      scrollBar.style.width = (isFinite(pct) ? pct : 0) + '%';
+    }, { passive: true });
+  }
+
+  /* hero particle network (brand-colored) */
+  var heroSection = document.getElementById('heroSection');
+  var netCanvas = document.getElementById('heroNet');
+  if (heroSection && netCanvas) {
+    var netCtx = netCanvas.getContext('2d');
+    var NET_DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var netPts = [];
+    function resizeNet() {
+      var r = heroSection.getBoundingClientRect();
+      netCanvas.width = r.width * NET_DPR; netCanvas.height = r.height * NET_DPR;
+      netCanvas.style.width = r.width + 'px'; netCanvas.style.height = r.height + 'px';
+      netCtx.setTransform(NET_DPR, 0, 0, NET_DPR, 0, 0);
+      var count = reduceMotion ? 0 : Math.min(42, Math.floor((r.width * r.height) / 28000));
+      netPts = [];
+      for (var i = 0; i < count; i++) {
+        netPts.push({ x: Math.random() * r.width, y: Math.random() * r.height, vx: (Math.random() - 0.5) * 0.16, vy: (Math.random() - 0.5) * 0.16, warm: i % 2 === 0 });
+      }
+    }
+    function drawNet() {
+      var r = heroSection.getBoundingClientRect();
+      netCtx.clearRect(0, 0, r.width, r.height);
+      for (var i = 0; i < netPts.length; i++) {
+        var p = netPts[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > r.width) p.vx *= -1;
+        if (p.y < 0 || p.y > r.height) p.vy *= -1;
+        for (var j = i + 1; j < netPts.length; j++) {
+          var q = netPts[j];
+          var dx = p.x - q.x, dy = p.y - q.y, dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 110) {
+            netCtx.strokeStyle = 'rgba(217,154,31,' + (0.14 * (1 - dist / 110)) + ')';
+            netCtx.lineWidth = 1;
+            netCtx.beginPath(); netCtx.moveTo(p.x, p.y); netCtx.lineTo(q.x, q.y); netCtx.stroke();
+          }
+        }
+      }
+      for (var k = 0; k < netPts.length; k++) {
+        var pt = netPts[k];
+        netCtx.fillStyle = pt.warm ? 'rgba(228,72,58,0.5)' : 'rgba(217,154,31,0.5)';
+        netCtx.beginPath(); netCtx.arc(pt.x, pt.y, 1.5, 0, Math.PI * 2); netCtx.fill();
+      }
+      if (!reduceMotion) requestAnimationFrame(drawNet);
+    }
+    resizeNet(); drawNet();
+    window.addEventListener('resize', resizeNet);
+  }
+
+  /* cursor-follow glow */
+  var cursorGlow = document.getElementById('cursorGlow');
+  if (cursorGlow && hoverCapable && heroSection) {
+    heroSection.addEventListener('mousemove', function (e) {
+      var rect = heroSection.getBoundingClientRect();
+      cursorGlow.style.left = (e.clientX - rect.left) + 'px';
+      cursorGlow.style.top = (e.clientY - rect.top) + 'px';
+    });
+  }
+
+  /* technology section: particle network (teal, matches its dark scoped theme) */
+  var techSection = document.getElementById('technology');
+  var techNet = document.getElementById('techNet');
+  if (techSection && techNet) {
+    var techCtx = techNet.getContext('2d');
+    var TECH_DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var techPts = [];
+    function resizeTechNet() {
+      var r = techSection.getBoundingClientRect();
+      techNet.width = r.width * TECH_DPR; techNet.height = r.height * TECH_DPR;
+      techNet.style.width = r.width + 'px'; techNet.style.height = r.height + 'px';
+      techCtx.setTransform(TECH_DPR, 0, 0, TECH_DPR, 0, 0);
+      var count = reduceMotion ? 0 : Math.min(60, Math.floor((r.width * r.height) / 24000));
+      techPts = [];
+      for (var i = 0; i < count; i++) {
+        techPts.push({ x: Math.random() * r.width, y: Math.random() * r.height, vx: (Math.random() - 0.5) * 0.18, vy: (Math.random() - 0.5) * 0.18 });
+      }
+    }
+    function drawTechNet() {
+      var r = techSection.getBoundingClientRect();
+      techCtx.clearRect(0, 0, r.width, r.height);
+      for (var i = 0; i < techPts.length; i++) {
+        var p = techPts[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > r.width) p.vx *= -1;
+        if (p.y < 0 || p.y > r.height) p.vy *= -1;
+        for (var j = i + 1; j < techPts.length; j++) {
+          var q = techPts[j];
+          var dx = p.x - q.x, dy = p.y - q.y, dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 130) {
+            techCtx.strokeStyle = 'rgba(234,179,92,' + (0.15 * (1 - dist / 130)) + ')';
+            techCtx.lineWidth = 1;
+            techCtx.beginPath(); techCtx.moveTo(p.x, p.y); techCtx.lineTo(q.x, q.y); techCtx.stroke();
+          }
+        }
+      }
+      for (var k = 0; k < techPts.length; k++) {
+        techCtx.fillStyle = 'rgba(234,179,92,0.6)';
+        techCtx.beginPath(); techCtx.arc(techPts[k].x, techPts[k].y, 1.4, 0, Math.PI * 2); techCtx.fill();
+      }
+      if (!reduceMotion) requestAnimationFrame(drawTechNet);
+    }
+    resizeTechNet(); drawTechNet();
+    window.addEventListener('resize', resizeTechNet);
+  }
+
+  /* technology section: signal nodes light up in sequence once visible */
+  var signalPanel = document.querySelector('.signal-panel');
+  if (signalPanel) {
+    var sigLit = false;
+    var sigIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && !sigLit) {
+          sigLit = true;
+          var nodes = signalPanel.querySelectorAll('.signal-node');
+          nodes.forEach(function (n, i) {
+            setTimeout(function () { n.classList.add('lit'); }, reduceMotion ? 0 : i * 220);
+          });
+          sigIo.unobserve(signalPanel);
+        }
+      });
+    }, { threshold: 0.4 });
+    sigIo.observe(signalPanel);
+  }
+
+  /* 3D tilt on cards */
+  if (hoverCapable) {
+    document.querySelectorAll('.tilt').forEach(function (el) {
+      el.addEventListener('mousemove', function (e) {
+        var r = el.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = 'perspective(700px) rotateX(' + (-py * 7) + 'deg) rotateY(' + (px * 7) + 'deg) translateY(-5px)';
+      });
+      el.addEventListener('mouseleave', function () { el.style.transform = ''; });
+    });
+  }
+
+  /* headline word-by-word reveal (runs once on initial load) */
+  (function animateHeroHeadline() {
+    var h1 = document.querySelector('.hero h1');
+    if (!h1 || reduceMotion) return;
+    var lines = h1.innerHTML.split(/<br\s*\/?>/i);
+    var idx = 0;
+    var rebuilt = lines.map(function (line) {
+      return line.trim().split(/\s+/).filter(Boolean).map(function (w) {
+        var span = '<span class="word-reveal" style="animation-delay:' + (idx * 70) + 'ms">' + w + '</span>';
+        idx++;
+        return span;
+      }).join(' ');
+    }).join('<br>');
+    h1.innerHTML = rebuilt;
+  })();
+
+  /* ---------------- sound engine (synthesized, no audio files) ----------------
+     Browsers block autoplay audio without a user gesture, so sound starts
+     muted and only turns on once the visitor clicks the toggle (the click
+     itself is the gesture that unlocks the AudioContext). */
+  var soundOn = false;
+  var audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playDartHit() {
+    if (!soundOn) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    var now = ctx.currentTime;
+    var bufferSize = Math.floor(ctx.sampleRate * 0.1);
+    var buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2);
+    var noise = ctx.createBufferSource(); noise.buffer = buffer;
+    var filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 1100;
+    var noiseGain = ctx.createGain(); noiseGain.gain.setValueAtTime(0.5, now); noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    noise.connect(filter).connect(noiseGain).connect(ctx.destination);
+    noise.start(now); noise.stop(now + 0.11);
+
+    var osc = ctx.createOscillator(); osc.type = 'sine';
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(55, now + 0.1);
+    var oscGain = ctx.createGain(); oscGain.gain.setValueAtTime(0.35, now); oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(oscGain).connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.15);
+  }
+  function playClick() {
+    if (!soundOn) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    var now = ctx.currentTime;
+    var osc = ctx.createOscillator(); osc.type = 'triangle';
+    osc.frequency.setValueAtTime(680, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.07);
+    var gain = ctx.createGain(); gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.09);
+  }
+
+  var soundBtn = document.getElementById('soundToggle');
+  var soundLabel = document.getElementById('soundLabel');
+  if (soundBtn) {
+    soundBtn.addEventListener('click', function () {
+      soundOn = !soundOn;
+      soundBtn.setAttribute('aria-pressed', String(soundOn));
+      if (soundLabel) soundLabel.textContent = soundOn ? 'Sound on' : 'Sound off';
+      soundBtn.querySelector('span[aria-hidden]').textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn) { ensureAudio(); playClick(); }
+    });
+  }
+  /* ---------------- data-value demo: every throw closes the loop ----------------
+     Alternates two toast types on landing: a consumer score/leaderboard moment
+     (the "fun" side) and a Zone Intelligence lead-capture moment (the
+     Operators & Events side) — demonstrating both halves of the product in
+     the same hero animation, not just "the game is fun". */
+  var DEMO_LEADS = [
+    { zone: 'Budget zone', value: 'Lead captured' },
+    { zone: 'Team size zone', value: '40+ attendees' },
+    { zone: 'Timeline zone', value: 'Q3 rollout' },
+    { zone: 'Role zone', value: 'Decision-maker' }
+  ];
+  var demoScore = 180, demoRank = 14;
+
+  function spawnScoreToast() {
+    var layer = document.getElementById('scoreToastLayer');
+    if (!layer || reduceMotion) return;
+    var gain = Math.floor(Math.random() * 15) + 5;
+    demoScore += gain;
+    if (Math.random() < 0.45) demoRank = Math.max(1, demoRank - 1);
+    var el = document.createElement('div');
+    el.className = 'score-toast';
+    el.innerHTML =
+      '<span class="st-avatar">◎</span>' +
+      '<span class="st-info"><strong>+' + gain + ' pts</strong><span class="st-score">Score up</span></span>' +
+      '<span class="st-rank mono">#' + demoRank + '</span>';
+    placeToast(el, layer);
+  }
+
+  function spawnLeadToast() {
+    var layer = document.getElementById('scoreToastLayer');
+    if (!layer || reduceMotion) return;
+    var lead = DEMO_LEADS[Math.floor(Math.random() * DEMO_LEADS.length)];
+    var el = document.createElement('div');
+    el.className = 'score-toast lead-toast';
+    el.innerHTML =
+      '<span class="st-avatar lead">&#9673;</span>' +
+      '<span class="st-info"><strong>' + lead.zone + '</strong><span class="st-score lead-value">' + lead.value + '</span></span>' +
+      '<span class="st-rank mono lead-tag">ZONE INTEL</span>';
+    placeToast(el, layer);
+  }
+
+  /* easter egg: the other 9 build-session ideas from Table 1-10 (Table 6
+     was ours — Inflatable Dartboards). A playful nod to where this product
+     actually came from. */
+  var DEMO_IDEAS = [
+    { icon: '🔦', name: 'Solar-Powered Flashlights' },
+    { icon: '🚁', name: 'Helicopter Ejector Seats' },
+    { icon: '⏰', name: 'Silent Alarm Clocks' },
+    { icon: '🔥', name: 'Fireproof Matches' },
+    { icon: '🍵', name: 'Waterproof Tea Bags' },
+    { icon: '🫖', name: 'Chocolate Teapots' },
+    { icon: '🚢', name: 'Submarine Screen Doors' },
+    { icon: '🔨', name: 'Glass Hammers' },
+    { icon: '💧', name: 'Dehydrated Water' }
+  ];
+  function spawnWorkshopToast() {
+    var layer = document.getElementById('scoreToastLayer');
+    if (!layer || reduceMotion) return;
+    var idea = DEMO_IDEAS[Math.floor(Math.random() * DEMO_IDEAS.length)];
+    var el = document.createElement('div');
+    el.className = 'score-toast workshop-toast';
+    el.innerHTML =
+      '<span class="st-avatar workshop">' + idea.icon + '</span>' +
+      '<span class="st-info"><strong>' + idea.name + '</strong><span class="st-score workshop-value">Table idea</span></span>';
+    placeToast(el, layer);
+  }
+
+  /* fixed "trending products" leaderboard — the 9 other build-session ideas,
+     ranked by a live score, as if we were promoting all of them at once. */
+  var LB_PRODUCTS = DEMO_IDEAS.map(function (idea) {
+    return { icon: idea.icon, name: idea.name, score: 40 + Math.floor(Math.random() * 60) };
+  });
+  function renderLeaderboard(bumpedName) {
+    var list = document.getElementById('lbList');
+    if (!list) return;
+    var sorted = LB_PRODUCTS.slice().sort(function (a, b) { return b.score - a.score; });
+    list.innerHTML = sorted.map(function (p, i) {
+      var flash = p.name === bumpedName ? ' flash' : '';
+      return '<li class="lb-row' + flash + '">' +
+        '<span class="lb-rank">#' + (i + 1) + '</span>' +
+        '<span class="lb-icon">' + p.icon + '</span>' +
+        '<span class="lb-name">' + p.name + '</span>' +
+        '<span class="lb-score">' + p.score + '</span>' +
+        '</li>';
+    }).join('');
+  }
+  function bumpLeaderboard() {
+    if (reduceMotion) { renderLeaderboard(); return; }
+    var pick = LB_PRODUCTS[Math.floor(Math.random() * LB_PRODUCTS.length)];
+    pick.score += Math.floor(Math.random() * 12) + 3;
+    renderLeaderboard(pick.name);
+  }
+  renderLeaderboard();
+
+  function placeToast(el, layer) {
+    var offsetX = (Math.random() * 18) - 9;
+    var offsetY = (Math.random() * 10) - 5;
+    el.style.left = 'calc(79% + ' + offsetX + 'px)';
+    el.style.top = 'calc(54% + ' + offsetY + 'px)';
+    layer.appendChild(el);
+    el.addEventListener('animationend', function () { el.remove(); });
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 2200);
+  }
+
+  document.querySelectorAll('.thrown-ball').forEach(function (b) {
+    b.addEventListener('animationiteration', function () {
+      playDartHit();
+      bumpLeaderboard();
+      var which = b.getAttribute('data-ball');
+      if (which === 'b') spawnLeadToast();
+      else if (which === 'c') spawnWorkshopToast();
+      else spawnScoreToast();
+    });
+  });
+  document.querySelectorAll('.btn:not(.sound-btn)').forEach(function (b) {
+    b.addEventListener('click', function () { playClick(); });
+  });
 
   /* scroll-reveal */
   var revealEls = document.querySelectorAll('.reveal');
