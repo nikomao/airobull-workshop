@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AiroBull Workshop Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #f6f5f1; --surface: #ffffff; --ink: #181b1f; --ink-soft: #5b5f57;
+    --accent: #e4483a; --accent-2: #d99a1f; --line: #e0dcd2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Inter", -apple-system, sans-serif; line-height: 1.6; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 56px 20px 80px; }
+  h1 { font-family: "Space Grotesk", sans-serif; font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 0 10px; }
+  p.lead { color: var(--ink-soft); max-width: 60ch; }
+  .cards { display: grid; gap: 14px; margin-top: 32px; }
+  a.card {
+    display: block; text-decoration: none; color: inherit; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
+    transition: border-color 0.15s ease;
+  }
+  a.card:hover { border-color: var(--accent); }
+  a.card .k { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.05rem; color: var(--accent); }
+  a.card p { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-soft); }
+  footer { margin-top: 48px; font-size: 0.8rem; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p style="font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-2);font-weight:600">Day 3 Workshop</p>
+  <h1>AiroBull</h1>
+  <p class="lead">Make every playground a bullseye. A product, pitch and manufacturing concept built end to end as a workshop exercise — product site, 3D design studio, and investor deck.</p>
+
+  <div class="cards">
+    <a class="card" href="airobull-sales-site.html">
+      <div class="k">Product site &rarr;</div>
+      <p>Customer-facing site for Schools, Families and Operators &amp; Events. EN / 中文 / DE.</p>
+    </a>
+    <a class="card" href="airobull-configurator.html">
+      <div class="k">Design Studio &rarr;</div>
+      <p>Interactive 3D configurator — pick a size, colors and logo, preview it live, see it go to production.</p>
+    </a>
+    <a class="card" href="airobull-investor.html">
+      <div class="k">Investor pitch &rarr;</div>
+      <p>The 8-page investor deck, rendered page by page with the brand's own visual system.</p>
+    </a>
+    <a class="card" href="AiroBull_Investor_Pitch_Deck%202.pdf">
+      <div class="k">Original deck (PDF) &rarr;</div>
+      <p>Source investor pitch deck this project was built from.</p>
+    </a>
+    <a class="card" href="00-analysis.md">
+      <div class="k">Working notes &rarr;</div>
+      <p>Full analysis log: market reasoning, investor pressure-test, and design decisions.</p>
+    </a>
+  </div>
+
+  <footer>Workshop exercise — figures throughout are estimates and design-intent statements, not audited financials or issued certifications.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AiroBull</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* ---------------------------------------------------------------
+     Design plan
+     Layout: dartboard geometry as the recurring motif — concentric
+     rings and the real product photo anchor the hero and product
+     sections; three tracks (Schools / Families / Operators & Events)
+     are rendered as equal tabs, reflecting the merged brand story.
+     Color: the brand's own stadium-night palette, carried over from
+     the investor deck — warm cream surfaces for a consumer-friendly
+     light mode, the same bullseye-red + brass-gold accents throughout.
+     Type: Space Grotesk (display) + Inter (body) + tabular numerals.
+     --------------------------------------------------------------- */
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface-2: #edeae2;
+    --ink: #181b1f;
+    --ink-soft: #5b5f57;
+    --accent: #e4483a;
+    --accent-ink: #ffffff;
+    --accent-2: #d99a1f;
+    --line: #e0dcd2;
+    --good: #2f6b4f;
+    --shadow: 0 10px 30px -14px rgba(20, 20, 15, 0.25);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12151a; --surface: #1a1e24; --surface-2: #20252c;
+      --ink: #f1efe9; --ink-soft: #a7a69d; --accent: #ef5a3f;
+      --accent-ink: #171311; --accent-2: #eab35c; --line: #2b313a;
+      --good: #7fc29f; --shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.6);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12151a; --surface: #1a1e24; --surface-2: #20252c;
+    --ink: #f1efe9; --ink-soft: #a7a69d; --accent: #ef5a3f;
+    --accent-ink: #171311; --accent-2: #eab35c; --line: #2b313a;
+    --good: #7fc29f; --shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { background: var(--bg); margin: 0; }
+  body {
+    color: var(--ink);
+    font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+  h1, h2, h3, .display {
+    font-family: "Space Grotesk", "PingFang SC", sans-serif;
+    font-weight: 700; line-height: 1.15; text-wrap: balance; margin: 0;
+  }
+  .eyebrow {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .container {
+    max-width: 1080px;
+    margin-inline: auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  a { color: inherit; }
+  img, svg { max-width: 100%; }
+  button { font-family: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ---------- header ---------- */
+  header.site {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 14px; }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.15rem;
+    letter-spacing: -0.01em; text-decoration: none; flex: none;
+  }
+  .logo svg { width: 34px; height: 34px; flex: none; }
+  nav.links { display: flex; gap: 24px; font-size: 0.9rem; font-weight: 500; }
+  nav.links a { text-decoration: none; color: var(--ink-soft); }
+  nav.links a:hover { color: var(--accent); }
+  .nav-cta { display: flex; align-items: center; gap: 10px; }
+
+  .lang-switch { display: flex; gap: 4px; background: var(--surface-2); border-radius: 999px; padding: 3px; }
+  .lang-btn {
+    border: none; background: transparent; color: var(--ink-soft); cursor: pointer;
+    font-size: 0.74rem; font-weight: 700; letter-spacing: 0.03em;
+    padding: 5px 9px; border-radius: 999px;
+  }
+  .lang-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+  .menu-btn {
+    display: none; background: none; border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; cursor: pointer; color: var(--ink);
+  }
+  .mobile-panel { display: none; flex-direction: column; gap: 14px; padding: 16px 0 20px; border-top: 1px solid var(--line); }
+  .mobile-panel a { text-decoration: none; color: var(--ink); font-weight: 500; }
+  .mobile-panel.open { display: flex; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 999px; padding: 12px 22px; font-weight: 600; font-size: 0.92rem;
+    text-decoration: none; border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm { padding: 9px 16px; font-size: 0.85rem; }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    background: radial-gradient(circle at 78% 20%, color-mix(in srgb, var(--accent) 14%, var(--surface)) 0%, var(--surface) 55%);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: center; padding-block: 64px 56px; }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; padding-block: 40px 32px; } }
+  .hero h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); margin-top: 14px; }
+  .hero p.lead { font-size: 1.08rem; color: var(--ink-soft); margin-top: 18px; max-width: 46ch; }
+  .hero-ctas { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+  .photo-frame { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ---------- stat band ---------- */
+  .stat-band { background: var(--ink); border-bottom: 1px solid var(--line); }
+  .stat-band, .stat-band .num { color: var(--bg); }
+  .stat-band .container { padding-block: 32px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; text-align: center; }
+  @media (max-width: 700px) { .stat-grid { grid-template-columns: 1fr; gap: 20px; } }
+  .stat-grid .num { font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 700; font-family: "Space Grotesk", sans-serif; color: var(--accent-2); }
+  .stat-grid .cap { font-size: 0.85rem; opacity: 0.78; margin-top: 4px; color: var(--bg); }
+  .stat-foot { text-align: center; font-size: 0.75rem; opacity: 0.55; margin-top: 18px; color: var(--bg); }
+
+  /* ---------- generic sections ---------- */
+  section.pad { padding-block: 72px; }
+  section.pad.tight { padding-block: 52px; }
+  .section-head { max-width: 640px; margin-bottom: 40px; }
+  .section-head h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-top: 10px; }
+  .section-head p { color: var(--ink-soft); margin-top: 12px; font-size: 1rem; }
+  .alt { background: var(--surface); border-block: 1px solid var(--line); }
+
+  /* ---------- problem list ---------- */
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  @media (max-width: 760px) { .problem-grid { grid-template-columns: 1fr; } }
+  .problem-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+  .problem-list li { display: flex; gap: 14px; align-items: flex-start; }
+  .problem-mark {
+    flex: none; width: 28px; height: 28px; border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; margin-top: 2px;
+  }
+  .problem-list strong { display: block; }
+  .problem-list span.d { color: var(--ink-soft); font-size: 0.92rem; }
+  .target-mini { width: 100%; max-width: 300px; margin-inline: auto; display: block; }
+
+  /* ---------- feature cards ---------- */
+  .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  @media (max-width: 760px) { .feature-grid { grid-template-columns: 1fr; } }
+  .feature-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); }
+  .feature-card .icon { width: 44px; height: 44px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+  .feature-card h3 { font-size: 1.05rem; }
+  .feature-card p { color: var(--ink-soft); font-size: 0.92rem; margin-top: 8px; }
+  .feature-card .tag { display: inline-block; margin-top: 12px; font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--accent-2); }
+
+  /* ---------- steps ---------- */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+  .step { position: relative; padding: 22px 18px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .step::before { counter-increment: step; content: counter(step); font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.6rem; color: var(--accent); display: block; margin-bottom: 8px; }
+  .step h3 { font-size: 0.98rem; }
+  .step p { font-size: 0.86rem; color: var(--ink-soft); margin-top: 6px; }
+
+  /* ---------- tabs ---------- */
+  .tabbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .tab-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); border-radius: 999px; padding: 9px 18px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+  .tab-btn[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: center; }
+  @media (max-width: 760px) { .tab-panel.active { grid-template-columns: 1fr; } }
+  .tab-panel h3 { font-size: 1.2rem; }
+  .tab-panel p { color: var(--ink-soft); margin-top: 10px; }
+  .tab-stat { background: var(--surface-2); border-radius: 12px; padding: 18px 20px; margin-top: 18px; font-size: 0.88rem; }
+  .tab-stat .num { color: var(--accent); font-size: 1.3rem; font-weight: 700; display: block; }
+  .tab-visual { border-radius: 16px; background: var(--surface-2); padding: 20px; }
+
+  /* ---------- pricing ---------- */
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .pricing-grid { grid-template-columns: 1fr; } }
+  .plan { border: 1px solid var(--line); border-radius: 16px; padding: 26px 24px; background: var(--surface); display: flex; flex-direction: column; gap: 14px; }
+  .plan.featured { border-color: var(--accent); box-shadow: var(--shadow); position: relative; }
+  .plan.featured::before { content: attr(data-badge); position: absolute; top: -12px; right: 20px; background: var(--accent); color: var(--accent-ink); font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .plan h3 { font-size: 1.1rem; }
+  .plan .price { font-family: "Space Grotesk", sans-serif; font-size: 1.5rem; font-weight: 700; }
+  .plan .price small { font-size: 0.75rem; font-weight: 500; color: var(--ink-soft); }
+  .plan ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
+  .plan li { display: flex; gap: 8px; align-items: flex-start; color: var(--ink-soft); }
+  .plan li::before { content: "✓"; color: var(--good); font-weight: 700; flex: none; }
+
+  /* ---------- CTA + form ---------- */
+  .cta-band { background: var(--ink); color: var(--bg); }
+  .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; padding-block: 60px; }
+  @media (max-width: 800px) { .cta-grid { grid-template-columns: 1fr; } }
+  .cta-grid h2 { color: var(--bg); font-size: clamp(1.5rem, 3vw, 2rem); }
+  .cta-grid p { color: color-mix(in srgb, var(--bg) 70%, transparent); margin-top: 12px; }
+  .contact-points { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; font-size: 0.92rem; }
+  .copyline { display: flex; align-items: center; gap: 10px; }
+  .copy-btn { border: 1px solid color-mix(in srgb, var(--bg) 35%, transparent); background: transparent; color: var(--bg); border-radius: 8px; padding: 4px 10px; font-size: 0.74rem; cursor: pointer; }
+  form.lead { background: var(--surface); color: var(--ink); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 14px; }
+  form.lead label { font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 6px; }
+  form.lead input, form.lead select, form.lead textarea { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-family: inherit; font-size: 0.92rem; background: var(--bg); color: var(--ink); }
+  form.lead textarea { resize: vertical; min-height: 70px; }
+  .form-msg { font-size: 0.85rem; color: var(--good); display: none; }
+  .form-msg.show { display: block; }
+
+  footer.site { border-top: 1px solid var(--line); padding-block: 28px; }
+  .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--ink-soft); }
+  .foot-note { font-size: 0.74rem; color: var(--ink-soft); margin-top: 14px; max-width: 70ch; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="container nav-row">
+    <a href="#top" class="logo" aria-label="AiroBull home">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="24" cy="24" r="22" fill="var(--accent)"/>
+        <circle cx="24" cy="24" r="16" fill="var(--bg)"/>
+        <circle cx="24" cy="24" r="10" fill="var(--accent-2)"/>
+        <circle cx="24" cy="24" r="4" fill="var(--ink)"/>
+        <line x1="4" y1="40" x2="18" y2="26" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M4 40 L2 44 L6 42 Z" fill="var(--ink)"/>
+      </svg>
+      AiroBull
+    </a>
+    <nav class="links" id="desktopNav">
+      <a href="#product" data-i18n="nav.product"></a>
+      <a href="#solutions" data-i18n="nav.solutions"></a>
+      <a href="airobull-configurator.html" data-i18n="nav.design"></a>
+      <a href="#how" data-i18n="nav.how"></a>
+      <a href="#pricing" data-i18n="nav.pricing"></a>
+      <a href="#contact" data-i18n="nav.contact"></a>
+    </nav>
+    <div class="nav-cta">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+        <button class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
+      </div>
+      <a href="#contact" class="btn btn-primary btn-sm" data-i18n="nav.cta"></a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobilePanel" data-i18n-aria="nav.menu">☰</button>
+    </div>
+  </div>
+  <div class="container mobile-panel" id="mobilePanel">
+    <a href="#product" data-i18n="nav.product"></a>
+    <a href="#solutions" data-i18n="nav.solutions"></a>
+    <a href="airobull-configurator.html" data-i18n="nav.design"></a>
+    <a href="#how" data-i18n="nav.how"></a>
+    <a href="#pricing" data-i18n="nav.pricing"></a>
+    <a href="#contact" data-i18n="nav.contact"></a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow" data-i18n="hero.eyebrow"></p>
+        <h1 data-i18n-html="hero.h1"></h1>
+        <p class="lead" data-i18n="hero.lead"></p>
+        <div class="hero-ctas">
+          <a href="#contact" class="btn btn-primary" data-i18n="hero.cta1"></a>
+          <a href="#product" class="btn btn-ghost" data-i18n="hero.cta2"></a>
+        </div>
+      </div>
+      <div class="photo-frame">
+        <img src="logo.png" alt="AiroBull inflatable bull dart target with kids playing outdoors">
+      </div>
+    </div>
+  </section>
+
+  <section class="stat-band">
+    <div class="container">
+      <div class="stat-grid">
+        <div><span class="num">&lt;60s</span><p class="cap" data-i18n="stat.setup.cap"></p></div>
+        <div><span class="num">0</span><p class="cap" data-i18n="stat.safety.cap"></p></div>
+        <div><span class="num">80%</span><p class="cap" data-i18n="stat.rebook.cap"></p></div>
+      </div>
+      <p class="stat-foot" data-i18n="stat.footnote"></p>
+    </div>
+  </section>
+
+  <section class="pad">
+    <div class="container problem-grid">
+      <div>
+        <p class="eyebrow" data-i18n="problem.eyebrow"></p>
+        <h2 style="margin-top:10px;font-size:clamp(1.5rem,3vw,2.1rem)" data-i18n-html="problem.title"></h2>
+        <ul class="problem-list" style="margin-top:28px">
+          <li><span class="problem-mark">1</span><div><strong data-i18n="problem.item1.t"></strong><span class="d" data-i18n="problem.item1.d"></span></div></li>
+          <li><span class="problem-mark">2</span><div><strong data-i18n="problem.item2.t"></strong><span class="d" data-i18n="problem.item2.d"></span></div></li>
+          <li><span class="problem-mark">3</span><div><strong data-i18n="problem.item3.t"></strong><span class="d" data-i18n="problem.item3.d"></span></div></li>
+          <li><span class="problem-mark">4</span><div><strong data-i18n="problem.item4.t"></strong><span class="d" data-i18n="problem.item4.d"></span></div></li>
+        </ul>
+      </div>
+      <svg class="target-mini" viewBox="0 0 300 300" aria-hidden="true">
+        <circle cx="150" cy="150" r="130" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/>
+        <circle cx="150" cy="150" r="95" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+        <circle cx="150" cy="150" r="60" fill="var(--accent-2)" opacity="0.85"/>
+        <circle cx="150" cy="150" r="25" fill="var(--accent)"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="alt pad" id="product">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="product.eyebrow"></p>
+        <h2 data-i18n="product.title"></h2>
+        <p data-i18n="product.desc"></p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="var(--accent)" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="var(--accent)"/></svg></div>
+          <h3 data-i18n="product.f1.t"></h3>
+          <p data-i18n="product.f1.d"></p>
+        </div>
+        <div class="feature-card">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2v6M12 16v6M2 12h6M16 12h6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3" stroke="var(--accent)" stroke-width="2"/></svg></div>
+          <h3 data-i18n="product.f2.t"></h3>
+          <p data-i18n="product.f2.d"></p>
+        </div>
+        <div class="feature-card">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5Z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg></div>
+          <h3 data-i18n="product.f3.t"></h3>
+          <p data-i18n="product.f3.d"></p>
+          <span class="tag" data-i18n="product.f3.tag"></span>
+        </div>
+        <div class="feature-card">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 7h13l4 4v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="17.5" r="1.5" fill="var(--accent)"/><circle cx="17.5" cy="17.5" r="1.5" fill="var(--accent)"/></svg></div>
+          <h3 data-i18n="product.f4.t"></h3>
+          <p data-i18n="product.f4.d"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pad tight" id="how">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="how.eyebrow"></p>
+        <h2 data-i18n="how.title"></h2>
+      </div>
+      <div class="steps">
+        <div class="step"><h3 data-i18n="how.s1.t"></h3><p data-i18n="how.s1.d"></p></div>
+        <div class="step"><h3 data-i18n="how.s2.t"></h3><p data-i18n="how.s2.d"></p></div>
+        <div class="step"><h3 data-i18n="how.s3.t"></h3><p data-i18n="how.s3.d"></p></div>
+        <div class="step"><h3 data-i18n="how.s4.t"></h3><p data-i18n="how.s4.d"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt pad" id="solutions">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="solutions.eyebrow"></p>
+        <h2 data-i18n="solutions.title"></h2>
+      </div>
+      <div class="tabbar" role="tablist" aria-label="Growth track">
+        <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-schools" id="tab-schools" data-i18n="tabs.schools"></button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-families" id="tab-families" data-i18n="tabs.families"></button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-operators" id="tab-operators" data-i18n="tabs.operators"></button>
+      </div>
+
+      <div class="tab-panel active" id="panel-schools" role="tabpanel" aria-labelledby="tab-schools">
+        <div>
+          <h3 data-i18n="panel.schools.t"></h3>
+          <p data-i18n="panel.schools.d"></p>
+          <div class="tab-stat"><span class="num" data-i18n="panel.schools.statNum"></span><span data-i18n="panel.schools.statDesc"></span></div>
+        </div>
+        <div class="tab-visual"><svg viewBox="0 0 200 160" width="100%"><rect x="10" y="10" width="180" height="120" rx="10" fill="var(--surface)" stroke="var(--line)"/><circle cx="60" cy="70" r="36" fill="var(--accent-2)" opacity=".8"/><circle cx="60" cy="70" r="16" fill="var(--accent)"/><rect x="112" y="30" width="66" height="10" rx="5" fill="var(--line)"/><rect x="112" y="48" width="50" height="10" rx="5" fill="var(--line)"/><rect x="112" y="66" width="58" height="10" rx="5" fill="var(--line)"/><rect x="10" y="140" width="180" height="2" fill="var(--line)"/></svg></div>
+      </div>
+
+      <div class="tab-panel" id="panel-families" role="tabpanel" aria-labelledby="tab-families">
+        <div>
+          <h3 data-i18n="panel.families.t"></h3>
+          <p data-i18n="panel.families.d"></p>
+          <div class="tab-stat"><span class="num" data-i18n="panel.families.statNum"></span><span data-i18n="panel.families.statDesc"></span></div>
+        </div>
+        <div class="tab-visual"><svg viewBox="0 0 200 160" width="100%"><rect x="10" y="10" width="180" height="120" rx="10" fill="var(--surface)" stroke="var(--line)"/><circle cx="55" cy="55" r="14" fill="var(--accent)"/><circle cx="95" cy="55" r="14" fill="var(--accent-2)"/><circle cx="135" cy="55" r="14" fill="var(--good)"/><rect x="30" y="90" width="140" height="10" rx="5" fill="var(--line)"/><rect x="30" y="108" width="100" height="10" rx="5" fill="var(--line)"/></svg></div>
+      </div>
+
+      <div class="tab-panel" id="panel-operators" role="tabpanel" aria-labelledby="tab-operators">
+        <div>
+          <h3 data-i18n="panel.operators.t"></h3>
+          <p data-i18n="panel.operators.d"></p>
+          <div class="tab-stat"><span class="num" data-i18n="panel.operators.statNum"></span><span data-i18n="panel.operators.statDesc"></span></div>
+        </div>
+        <div class="tab-visual"><svg viewBox="0 0 200 160" width="100%"><rect x="10" y="10" width="180" height="120" rx="10" fill="var(--surface)" stroke="var(--line)"/><path d="M30 110 L70 60 L100 90 L140 40 L170 70" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="140" cy="40" r="5" fill="var(--accent)"/></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pad" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="pricing.eyebrow"></p>
+        <h2 data-i18n="pricing.title"></h2>
+      </div>
+      <div class="pricing-grid">
+        <div class="plan">
+          <h3 data-i18n="plan1.t"></h3>
+          <p class="price"><span data-i18n="plan1.price"></span> <small data-i18n="plan1.sub"></small></p>
+          <ul>
+            <li data-i18n="plan1.li1"></li>
+            <li data-i18n="plan1.li2"></li>
+            <li data-i18n="plan1.li3"></li>
+            <li data-i18n="plan1.li4"></li>
+          </ul>
+          <a href="#contact" class="btn btn-ghost btn-sm" data-i18n="plan1.cta"></a>
+        </div>
+        <div class="plan featured" data-badge="Popular" data-i18n-badge="plan.badge">
+          <h3 data-i18n="plan2.t"></h3>
+          <p class="price"><span data-i18n="plan2.price"></span> <small data-i18n="plan2.sub"></small></p>
+          <ul>
+            <li data-i18n="plan2.li1"></li>
+            <li data-i18n="plan2.li2"></li>
+            <li data-i18n="plan2.li3"></li>
+            <li data-i18n="plan2.li4"></li>
+          </ul>
+          <a href="#contact" class="btn btn-primary btn-sm" data-i18n="plan2.cta"></a>
+        </div>
+        <div class="plan">
+          <h3 data-i18n="plan3.t"></h3>
+          <p class="price"><span data-i18n="plan3.price"></span> <small data-i18n="plan3.sub"></small></p>
+          <ul>
+            <li data-i18n="plan3.li1"></li>
+            <li data-i18n="plan3.li2"></li>
+            <li data-i18n="plan3.li3"></li>
+            <li data-i18n="plan3.li4"></li>
+          </ul>
+          <a href="#contact" class="btn btn-ghost btn-sm" data-i18n="plan3.cta"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" id="contact">
+    <div class="container cta-grid">
+      <div>
+        <p class="eyebrow" style="color:var(--accent-2)" data-i18n="contact.eyebrow"></p>
+        <h2 data-i18n-html="contact.title"></h2>
+        <p data-i18n="contact.desc"></p>
+        <div class="contact-points">
+          <div class="copyline"><span>hello@airobull.demo</span><button class="copy-btn" data-copy="hello@airobull.demo" data-i18n="contact.copy"></button></div>
+          <div class="copyline"><span>+86 400-000-0000</span><button class="copy-btn" data-copy="+86 400-000-0000" data-i18n="contact.copy"></button></div>
+        </div>
+      </div>
+      <form class="lead" id="leadForm">
+        <div><label for="f-name" data-i18n="form.name"></label><input id="f-name" name="name" type="text" data-i18n-placeholder="form.namePh" required></div>
+        <div><label for="f-company" data-i18n="form.company"></label><input id="f-company" name="company" type="text" data-i18n-placeholder="form.companyPh"></div>
+        <div><label for="f-email" data-i18n="form.email"></label><input id="f-email" name="email" type="email" placeholder="you@company.com" required></div>
+        <div>
+          <label for="f-type" data-i18n="form.type"></label>
+          <select id="f-type" name="type">
+            <option data-i18n="form.opt1"></option>
+            <option data-i18n="form.opt2"></option>
+            <option data-i18n="form.opt3"></option>
+            <option data-i18n="form.opt4"></option>
+          </select>
+        </div>
+        <div><label for="f-msg" data-i18n="form.msg"></label><textarea id="f-msg" name="message" data-i18n-placeholder="form.msgPh"></textarea></div>
+        <button type="submit" class="btn btn-primary" data-i18n="form.submit"></button>
+        <p class="form-msg" id="formMsg" data-i18n="form.success"></p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="container">
+    <div class="foot-row">
+      <a href="#top" class="logo" style="font-size:1rem">
+        <svg viewBox="0 0 48 48" width="26" height="26"><circle cx="24" cy="24" r="22" fill="var(--accent)"/><circle cx="24" cy="24" r="16" fill="var(--bg)"/><circle cx="24" cy="24" r="10" fill="var(--accent-2)"/><circle cx="24" cy="24" r="4" fill="var(--ink)"/></svg>
+        AiroBull
+      </a>
+      <span>© 2026 AiroBull · <span data-i18n="footer.tagline"></span></span>
+      <a href="airobull-investor.html" style="text-decoration:underline;color:var(--accent)" data-i18n="footer.investorLink"></a>
+    </div>
+    <p class="foot-note" data-i18n="footer.note"></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var translations = {
+    en: {
+      nav: { product: "Product", solutions: "Solutions", design: "Design Studio", how: "How it works", pricing: "Plans", contact: "Contact", cta: "Book a demo", menu: "Open menu" },
+      hero: {
+        eyebrow: "Safety-First Play · Schools · Families · Operators &amp; Events",
+        h1: "Make every playground<br>a bullseye.",
+        lead: "AiroBull is a soft, app-scored inflatable dart target built for school PE budgets, the family gift market, and event operators — one platform, three growth tracks.",
+        cta1: "Book a demo", cta2: "Explore the product"
+      },
+      stat: {
+        setup: { cap: "Electric-pump setup time — no tools, no truck" },
+        safety: { cap: "Sharp points — foam Velcro balls only" },
+        rebook: { cap: "Pilot rebooking rate across 3 operator camps" },
+        footnote: "Figures reflect AiroBull's own early pilot program results, not independent lab testing or audited data."
+      },
+      problem: {
+        eyebrow: "Why AiroBull",
+        title: "Throwing games were never designed<br>for today's playground.",
+        item1: { t: "Dangerous", d: "Steel-tip darts create avoidable eye and face injury risk." },
+        item2: { t: "Inaccessible", d: "$100+ boards are heavy, wall-mounted and built for fixed indoor play." },
+        item3: { t: "Unserved", d: "Schools, backyards and community spaces lack a safe, high-energy alternative." },
+        item4: { t: "Hard to prove results", d: "Trade shows and team events spend the budget, but struggle to show how much engagement an activation actually drove." }
+      },
+      product: {
+        eyebrow: "Product", title: "Meet AiroBull",
+        desc: "A commercial inflatable dart target across 4 sizes — from a living-room Nano to a 2-meter Pro — built around one safety-first material and one app-scoring system.",
+        f1: { t: "Safety-first material", d: "Zero sharp points — foam Velcro balls only, on a patent-pending high-grip target surface built for kids." },
+        f2: { t: "App-enabled scoring &amp; battles", d: "Scan to join, battle friends, and climb a live leaderboard that keeps players coming back." },
+        f3: { t: "Zone Intelligence", d: "For larger installs used at trade shows and corporate events, target zones double as qualifying questions — every throw captures one piece of real intent.", tag: "For Operators & Events" },
+        f4: { t: "One-person setup, no truck", d: "The whole kit packs into a backpack — one person handles transport, setup and pickup; full-service delivery is available for enterprise bookings." }
+      },
+      how: {
+        eyebrow: "How it works", title: "From choosing a size to game day, in four steps",
+        s1: { t: "Choose your size", d: "Nano for home, School or Pro for institutions and events." },
+        s2: { t: "Set up in under 60 seconds", d: "Electric pump, no tools, no truck required." },
+        s3: { t: "Play &amp; compete", d: "Scan to join the app, battle friends, and — for events — capture Zone Intelligence data." },
+        s4: { t: "Track the results", d: "Leaderboards for players, a full engagement report for school and event accounts." }
+      },
+      solutions: { eyebrow: "Solutions", title: "Built for three growth tracks" },
+      tabs: { schools: "Schools", families: "Families", operators: "Operators & Events" },
+      panel: {
+        schools: { t: "Turn PE budgets into a standing order", d: "~40,000 K–12 schools already fund giant lawn games through PTA and PE budgets. AiroBull is designed toward EN71, CPSIA and ASTM F963 safety standards, so it's an easy yes for a district buyer.", statNum: "$700/year", statDesc: "School annual plan — Pro-size unit, safety documentation, and a yearly engagement report." },
+        families: { t: "Hit the gift-purchase sweet spot", d: "At $29–$149, AiroBull sits exactly where birthday and holiday gift budgets land — and the app leaderboard keeps kids coming back long after the box is opened.", statNum: "$29–$149", statDesc: "Retail price range across the Nano and Home SKUs, in the gift-purchase sweet spot." },
+        operators: { t: "One platform for parties, trade shows and team days", d: "Rental operators already see a 4-day payback and an 80% pilot rebooking rate. For corporate bookings, Zone Intelligence turns the same target into a lead-capture tool for trade shows and team-building days.", statNum: "80%", statDesc: "Pilot rebooking rate across 3 operator camps — plus Zone Intelligence for corporate and trade-show bookings." }
+      },
+      pricing: { eyebrow: "Plans", title: "Pick the track that fits you" },
+      "plan.badge": "Popular",
+      plan1: { t: "Home &amp; Family", price: "$29–$149", sub: "/ per unit", li1: "Nano (0.8m) or Home (1.2–1.5m) size", li2: "App scoring &amp; leaderboard included", li3: "Ball refill packs from $15", li4: "Ships direct to your door", cta: "Shop now" },
+      plan2: { t: "School Program", price: "$700/year", sub: "/ School or Pro SKU", li1: "School/Pro-size unit (1.5m+)", li2: "Designed toward EN71, CPSIA &amp; ASTM F963", li3: "Annual engagement report", li4: "PTA / PE budget-friendly billing", cta: "Request a quote" },
+      plan3: { t: "Operator &amp; Event Partner", price: "From $120/day", sub: "/ rental or licensed partnership", li1: "Pro-size rental, 4-day typical payback", li2: "Optional Zone Intelligence for corporate &amp; trade-show bookings", li3: "Full delivery, setup &amp; pickup service", li4: "Licensed partnership available for local operators", cta: "Talk to partnerships" },
+      contact: {
+        eyebrow: "Contact", title: "Ready to make your playground<br>a bullseye too?",
+        desc: "Leave your details and we'll confirm the specifics and pricing within one business day.", copy: "Copy"
+      },
+      form: {
+        name: "Name", namePh: "Your name", company: "Company / organization", companyPh: "Company name", email: "Email",
+        type: "Inquiry type", opt1: "School program", opt2: "Family purchase", opt3: "Operator or event partnership", opt4: "Media / other inquiry",
+        msg: "Details (optional)", msgPh: "Tell us about your school, event or rental plans", submit: "Send inquiry",
+        success: "Thanks — we've received your inquiry and will be in touch soon."
+      },
+      footer: {
+        tagline: "Making every playground a bullseye",
+        note: "Pilot figures and certification references on this page reflect AiroBull's own early testing and product design goals; certification language describes design intent (“designed toward”), not issued certifications. See final product documentation for details.",
+        investorLink: "For investors →"
+      }
+    },
+    zh: {
+      nav: { product: "产品", solutions: "解决方案", design: "设计工坊", how: "使用流程", pricing: "合作方案", contact: "联系我们", cta: "预约演示", menu: "打开菜单" },
+      hero: {
+        eyebrow: "安全材质优先 · 学校 · 家庭 · 活动运营商",
+        h1: "让每一个场地，<br>都成为靶心",
+        lead: "AiroBull 是一款无尖头、App记分的充气飞镖靶，专为学校体育预算、家庭礼品市场和活动运营商打造——同一套设备，三条增长线。",
+        cta1: "预约演示", cta2: "了解产品"
+      },
+      stat: {
+        setup: { cap: "电动泵安装时间 —— 无需工具，无需卡车" },
+        safety: { cap: "尖头数量 —— 全程使用魔术贴泡棉球" },
+        rebook: { cap: "3个运营商试点项目的复租率" },
+        footnote: "以上数据来自 AiroBull 自身早期试点项目结果，非第三方实验室检测或审计数据。"
+      },
+      problem: {
+        eyebrow: "为什么需要 AiroBull",
+        title: "传统飞镖靶，<br>从没为今天的场地设计过",
+        item1: { t: "危险", d: "钢制镖头存在可避免的眼部和面部受伤风险。" },
+        item2: { t: "门槛高", d: "100美元以上的靶子又重又要上墙固定，只能在室内玩。" },
+        item3: { t: "没人覆盖", d: "学校、后院和社区空间缺一个安全又有活力的替代方案。" },
+        item4: { t: "效果难以证明", d: "企业展会和团建花了预算，却很难说清互动环节到底带来了多少真实参与度。" }
+      },
+      product: {
+        eyebrow: "产品", title: "认识 AiroBull",
+        desc: "一套4种尺寸的商用充气飞镖靶——从家用的Nano到2米的Pro尺寸——核心是同一套安全材质和App计分系统。",
+        f1: { t: "安全材质靶面", d: "无尖头设计，全程使用魔术贴泡棉球，专利申请中的高摩擦靶面，专为儿童设计。" },
+        f2: { t: "App计分 + 对战排行榜", d: "扫码即可加入，和朋友对战，登上实时排行榜，持续带来重复参与。" },
+        f3: { t: "Zone Intelligence", d: "面向展会和企业活动使用的大尺寸设备，靶区可以设计成筛选问题——每一镖都能采集一条真实的客户意向数据。", tag: "面向活动运营商" },
+        f4: { t: "一人操作，无需卡车", d: "整套设备装进一个背包，一个人就能完成运输、安装和回收；企业客户也可以选择全程交付服务。" }
+      },
+      how: {
+        eyebrow: "使用流程", title: "从选购到现场落地，四步搞定",
+        s1: { t: "选择尺寸与场景", d: "家用选Nano，学校和活动选School或Pro尺寸。" },
+        s2: { t: "60秒内完成安装", d: "电动泵充气，无需工具，无需卡车。" },
+        s3: { t: "扫码对战，实时排行", d: "扫码加入App对战排行榜；活动场景下同步采集Zone Intelligence数据。" },
+        s4: { t: "查看战绩与报告", d: "玩家看排行榜，学校和活动客户还能拿到完整的参与数据报告。" }
+      },
+      solutions: { eyebrow: "解决方案", title: "为三条增长线单独设计" },
+      tabs: { schools: "学校", families: "家庭", operators: "活动运营商与企业活动" },
+      panel: {
+        schools: { t: "把体育预算变成常态化采购", d: "约4万所K-12学校的PTA和体育预算，本来就在为大型草坪游戏付费。AiroBull 的设计目标覆盖EN71、CPSIA、ASTM F963安全标准，对校方采购来说是一个容易点头的选择。", statNum: "$700/年", statDesc: "学校年度合约 —— 含Pro尺寸设备、安全认证资料与年度参与报告。" },
+        families: { t: "精准命中送礼消费甜蜜点", d: "$29–$149 的价格带正好落在生日和节日礼物预算区间——App排行榜能让孩子在拆箱之后持续反复回来玩。", statNum: "$29–$149", statDesc: "Nano和Home两款零售价区间，正落在送礼消费甜蜜点。" },
+        operators: { t: "一套设备覆盖派对、展会和团建", d: "租赁运营商已经能做到4天回本和80%的试点复租率。面向企业客户时，Zone Intelligence 能让同一块靶子在展会和团建场景下变成一个线索采集工具。", statNum: "80%", statDesc: "3个运营商试点项目的复租率——企业与展会客户可叠加使用Zone Intelligence。" }
+      },
+      pricing: { eyebrow: "合作方案", title: "选择适合你的合作方式" },
+      "plan.badge": "推荐",
+      plan1: { t: "家庭零售", price: "$29–$149", sub: "/ 一次性购买", li1: "Nano(0.8米)或Home(1.2-1.5米)尺寸", li2: "含App计分与排行榜", li3: "魔术贴球补充装 $15起", li4: "直接送货到家", cta: "立即购买" },
+      plan2: { t: "学校年度方案", price: "$700/年", sub: "/ School或Pro尺寸", li1: "School/Pro尺寸设备(1.5米以上)", li2: "设计目标覆盖EN71、CPSIA、ASTM F963", li3: "年度参与数据报告", li4: "适配PTA/体育预算的开票方式", cta: "咨询报价" },
+      plan3: { t: "活动运营商与企业合作", price: "按天起 $120", sub: "/ 租赁或授权合作", li1: "Pro尺寸租赁，通常4天回本", li2: "企业与展会客户可选配Zone Intelligence", li3: "全程送货安装回收服务", li4: "面向本地运营商提供授权合作", cta: "了解合作" },
+      contact: {
+        eyebrow: "联系我们", title: "准备好让你的场地，<br>也变成一个靶心了吗？",
+        desc: "留下你的联系方式，我们会在 1 个工作日内与你确认细节和报价。", copy: "复制"
+      },
+      form: {
+        name: "姓名", namePh: "你的称呼", company: "公司 / 机构", companyPh: "公司名称", email: "邮箱",
+        type: "咨询类型", opt1: "学校项目", opt2: "家庭购买", opt3: "运营商或活动合作", opt4: "媒体或其他咨询",
+        msg: "补充说明（可选）", msgPh: "告诉我们你的学校、活动或租赁计划", submit: "提交咨询",
+        success: "已收到你的咨询，我们会尽快与你联系。"
+      },
+      footer: {
+        tagline: "让每一个场地都成为靶心",
+        note: "页面中引用的试点数据与认证相关信息，均为 AiroBull 自身早期测试与产品设计目标；认证表述为“设计目标”，并非已取得的认证，具体以最终产品资料为准。",
+        investorLink: "面向投资人 →"
+      }
+    },
+    de: {
+      nav: { product: "Produkt", solutions: "Lösungen", design: "Design-Studio", how: "Ablauf", pricing: "Konditionen", contact: "Kontakt", cta: "Demo buchen", menu: "Menü öffnen" },
+      hero: {
+        eyebrow: "Sicheres Spiel zuerst · Schulen · Familien · Betreiber & Events",
+        h1: "Verwandeln Sie jeden Spielplatz<br>in eine Zielscheibe.",
+        lead: "AiroBull ist ein weiches, App-gewertetes aufblasbares Dart-Ziel für Schulsportbudgets, den Familien-Geschenkmarkt und Eventbetreiber – eine Plattform, drei Wachstumswege.",
+        cta1: "Demo buchen", cta2: "Produkt entdecken"
+      },
+      stat: {
+        setup: { cap: "Aufbauzeit mit Elektropumpe – keine Werkzeuge, kein Lkw" },
+        safety: { cap: "Spitzen Teile – nur Klett-Schaumstoffbälle" },
+        rebook: { cap: "Wiederbuchungsrate aus 3 Betreiber-Pilotprogrammen" },
+        footnote: "Die Werte stammen aus eigenen frühen Pilotprogrammen von AiroBull, nicht aus unabhängigen Labortests oder geprüften Daten."
+      },
+      problem: {
+        eyebrow: "Warum AiroBull",
+        title: "Wurfspiele wurden nie<br>für den heutigen Spielplatz entwickelt.",
+        item1: { t: "Gefährlich", d: "Stahlspitzen-Darts bergen vermeidbare Verletzungsrisiken für Augen und Gesicht." },
+        item2: { t: "Unzugänglich", d: "Boards ab $100 sind schwer, wandmontiert und nur für den festen Innenbereich gedacht." },
+        item3: { t: "Unversorgt", d: "Schulen, Hinterhöfe und Gemeinschaftsräume fehlt eine sichere, energiegeladene Alternative." },
+        item4: { t: "Ergebnisse schwer nachweisbar", d: "Messen und Teamevents geben Budget aus, können aber kaum zeigen, wie viel Engagement eine Aktivierung tatsächlich gebracht hat." }
+      },
+      product: {
+        eyebrow: "Produkt", title: "AiroBull im Überblick",
+        desc: "Ein kommerzielles aufblasbares Dart-Ziel in 4 Größen – vom Wohnzimmer-Nano bis zum 2-Meter-Pro – aufgebaut auf einem sicheren Material und einem App-Wertungssystem.",
+        f1: { t: "Sicherheitsmaterial", d: "Keine spitzen Teile – nur Klett-Schaumstoffbälle, auf einer zum Patent angemeldeten griffigen Zieloberfläche für Kinder." },
+        f2: { t: "App-Wertung & Duelle", d: "Per Scan beitreten, gegen Freunde antreten und in einer Live-Rangliste aufsteigen – das bringt Spieler zurück." },
+        f3: { t: "Zone Intelligence", d: "Bei größeren Installationen auf Messen und Firmenevents werden Zielzonen zu Qualifizierungsfragen – jeder Wurf liefert echte Absichtsdaten.", tag: "Für Betreiber & Events" },
+        f4: { t: "Aufbau durch eine Person, kein Lkw", d: "Das komplette Set passt in einen Rucksack – eine Person übernimmt Transport, Aufbau und Abholung; für Firmenkunden ist ein Rundum-Service verfügbar." }
+      },
+      how: {
+        eyebrow: "Ablauf", title: "Von der Auswahl bis zum Spieltag in vier Schritten",
+        s1: { t: "Größe wählen", d: "Nano fürs Zuhause, School oder Pro für Institutionen und Events." },
+        s2: { t: "In unter 60 Sekunden aufbauen", d: "Elektropumpe, keine Werkzeuge, kein Lkw nötig." },
+        s3: { t: "Spielen & antreten", d: "Per Scan der App beitreten, gegen Freunde antreten und bei Events Zone-Intelligence-Daten erfassen." },
+        s4: { t: "Ergebnisse auswerten", d: "Spieler sehen die Rangliste, Schul- und Eventkunden erhalten einen vollständigen Engagement-Bericht." }
+      },
+      solutions: { eyebrow: "Lösungen", title: "Für drei Wachstumswege entwickelt" },
+      tabs: { schools: "Schulen", families: "Familien", operators: "Betreiber & Events" },
+      panel: {
+        schools: { t: "PE-Budgets in eine feste Bestellung verwandeln", d: "Rund 40.000 K-12-Schulen finanzieren über PTA- und Sportbudgets bereits große Rasenspiele. AiroBull ist auf die Sicherheitsstandards EN71, CPSIA und ASTM F963 ausgelegt – eine einfache Entscheidung für Schuleinkäufer.", statNum: "$700/Jahr", statDesc: "Jährlicher Schulplan – inkl. Pro-Gerät, Sicherheitsunterlagen und Jahresbericht." },
+        families: { t: "Den Geschenk-Sweet-Spot treffen", d: "Mit $29–$149 liegt AiroBull genau im Budget für Geburtstags- und Feiertagsgeschenke – die App-Rangliste sorgt dafür, dass Kinder auch nach dem Auspacken immer wieder spielen.", statNum: "$29–$149", statDesc: "Einzelhandelspreisspanne für Nano und Home, genau im Geschenk-Sweet-Spot." },
+        operators: { t: "Eine Plattform für Partys, Messen und Teamevents", d: "Vermietbetreiber erzielen bereits eine Amortisation in 4 Tagen und eine Pilot-Wiederbuchungsrate von 80 %. Für Firmenkunden macht Zone Intelligence aus demselben Ziel ein Lead-Erfassungstool für Messen und Teamevents.", statNum: "80 %", statDesc: "Wiederbuchungsrate aus 3 Betreiber-Pilotprogrammen – plus Zone Intelligence für Firmen- und Messebuchungen." }
+      },
+      pricing: { eyebrow: "Konditionen", title: "Wählen Sie den passenden Weg" },
+      "plan.badge": "Beliebt",
+      plan1: { t: "Zuhause & Familie", price: "$29–$149", sub: "/ pro Einheit", li1: "Nano (0,8 m) oder Home (1,2–1,5 m)", li2: "App-Wertung & Rangliste inklusive", li3: "Ersatzbälle ab $15", li4: "Lieferung direkt nach Hause", cta: "Jetzt kaufen" },
+      plan2: { t: "Schulprogramm", price: "$700/Jahr", sub: "/ School- oder Pro-SKU", li1: "School-/Pro-Gerät (1,5 m+)", li2: "Ausgelegt auf EN71, CPSIA & ASTM F963", li3: "Jährlicher Engagement-Bericht", li4: "Abrechnung passend zu PTA-/Sportbudgets", cta: "Angebot anfordern" },
+      plan3: { t: "Betreiber- & Event-Partnerschaft", price: "ab $120/Tag", sub: "/ Miete oder Lizenzpartnerschaft", li1: "Pro-Miete, typische Amortisation in 4 Tagen", li2: "Optional Zone Intelligence für Firmen- und Messebuchungen", li3: "Kompletter Liefer-, Aufbau- und Abholservice", li4: "Lizenzpartnerschaft für lokale Betreiber verfügbar", cta: "Partnerschaft besprechen" },
+      contact: {
+        eyebrow: "Kontakt", title: "Bereit, Ihren Spielplatz<br>auch zur Zielscheibe zu machen?",
+        desc: "Hinterlassen Sie Ihre Kontaktdaten – wir bestätigen Details und Preise innerhalb eines Werktags.", copy: "Kopieren"
+      },
+      form: {
+        name: "Name", namePh: "Ihr Name", company: "Unternehmen / Organisation", companyPh: "Firmenname", email: "E-Mail",
+        type: "Anfrageart", opt1: "Schulprogramm", opt2: "Familienkauf", opt3: "Betreiber- oder Event-Partnerschaft", opt4: "Presse / sonstige Anfrage",
+        msg: "Details (optional)", msgPh: "Erzählen Sie uns von Ihrer Schule, Ihrem Event oder Ihren Vermietplänen", submit: "Anfrage senden",
+        success: "Vielen Dank – wir haben Ihre Anfrage erhalten und melden uns in Kürze."
+      },
+      footer: {
+        tagline: "Jeden Spielplatz zur Zielscheibe machen",
+        note: "Pilotdaten und Zertifizierungsangaben auf dieser Seite spiegeln eigene frühe Tests und Designziele von AiroBull wider; Zertifizierungsangaben beschreiben die Designabsicht („ausgelegt auf“), keine erteilten Zertifizierungen. Details siehe finale Produktdokumentation.",
+        investorLink: "Für Investoren →"
+      }
+    }
+  };
+
+  function getVal(dict, key) {
+    return key.split('.').reduce(function (o, k) { return (o && o[k] != null) ? o[k] : undefined; }, dict);
+  }
+  function t(lang, key) {
+    var v = getVal(translations[lang], key);
+    if (v == null) v = getVal(translations.en, key);
+    return v;
+  }
+
+  var htmlLangMap = { zh: 'zh-CN', en: 'en', de: 'de' };
+
+  function applyLang(lang) {
+    if (!translations[lang]) lang = 'en';
+    document.documentElement.lang = htmlLangMap[lang] || lang;
+
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var val = t(lang, el.getAttribute('data-i18n'));
+      if (typeof val === 'string') el.textContent = val;
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      var val = t(lang, el.getAttribute('data-i18n-html'));
+      if (typeof val === 'string') el.innerHTML = val;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var val = t(lang, el.getAttribute('data-i18n-placeholder'));
+      if (typeof val === 'string') el.setAttribute('placeholder', val);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      var val = t(lang, el.getAttribute('data-i18n-aria'));
+      if (typeof val === 'string') el.setAttribute('aria-label', val);
+    });
+    document.querySelectorAll('[data-i18n-badge]').forEach(function (el) {
+      var val = t(lang, el.getAttribute('data-i18n-badge'));
+      if (typeof val === 'string') el.setAttribute('data-badge', val);
+    });
+    document.querySelectorAll('.lang-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+    try { localStorage.setItem('airobull-lang', lang); } catch (e) {}
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang')); });
+  });
+
+  var startLang = 'en';
+  try {
+    var saved = localStorage.getItem('airobull-lang');
+    if (saved && translations[saved]) startLang = saved;
+  } catch (e) {}
+  applyLang(startLang);
+
+  var menuBtn = document.getElementById('menuBtn');
+  var panel = document.getElementById('mobilePanel');
+  menuBtn.addEventListener('click', function () {
+    var open = panel.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  panel.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      panel.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  var tabs = document.querySelectorAll('.tab-btn');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+      btn.setAttribute('aria-selected', 'true');
+      document.getElementById(btn.getAttribute('aria-controls')).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      var original = btn.textContent;
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = original; }, 1500); };
+      try { navigator.clipboard.writeText(text).then(done, done); } catch (e) { done(); }
+    });
+  });
+
+  var form = document.getElementById('leadForm');
+  var msg = document.getElementById('formMsg');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    msg.classList.add('show');
+    form.reset();
+  });
+})();
+</script>
+</body>
+</html>

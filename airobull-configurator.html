@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AiroBull Design Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  /* ---------------------------------------------------------------
+     Design plan
+     Layout: a two-pane configurator (controls left, an interactive
+     3D CAD-style viewport right) over a "design-to-production" flow
+     strip underneath — the digital-twin-into-flexible-line idea
+     borrowed from industrial PLM configurators, applied to a toy.
+     Color: same AiroBull system (cream surfaces, bullseye red +
+     brass gold) carried over from the product and investor pages.
+     Type: Space Grotesk (display) + Inter (body), tabular numerals
+     for price and lead-time figures.
+     --------------------------------------------------------------- */
+  :root {
+    --bg: #f6f5f1; --surface: #ffffff; --surface-2: #edeae2;
+    --ink: #181b1f; --ink-soft: #5b5f57;
+    --accent: #e4483a; --accent-ink: #ffffff; --accent-2: #d99a1f;
+    --line: #e0dcd2; --good: #2f6b4f;
+    --tech: #047c7c; --tech-soft: #e4f2f1;
+    --shadow: 0 10px 30px -14px rgba(20, 20, 15, 0.25);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12151a; --surface: #1a1e24; --surface-2: #20252c;
+      --ink: #f1efe9; --ink-soft: #a7a69d; --accent: #ef5a3f;
+      --accent-ink: #171311; --accent-2: #eab35c; --line: #2b313a;
+      --good: #7fc29f; --tech: #4fd1c7; --tech-soft: #132a29;
+      --shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.6);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12151a; --surface: #1a1e24; --surface-2: #20252c;
+    --ink: #f1efe9; --ink-soft: #a7a69d; --accent: #ef5a3f;
+    --accent-ink: #171311; --accent-2: #eab35c; --line: #2b313a;
+    --good: #7fc29f; --tech: #4fd1c7; --tech-soft: #132a29;
+    --shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+  .mono { font-family: "Space Mono", "SFMono-Regular", Consolas, monospace; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { background: var(--bg); margin: 0; }
+  body { color: var(--ink); font-family: "Inter", -apple-system, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: "Space Grotesk", sans-serif; font-weight: 700; line-height: 1.15; text-wrap: balance; margin: 0; }
+  .eyebrow { font-family: "Space Grotesk", sans-serif; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .num { font-variant-numeric: tabular-nums; }
+  .container { max-width: 1180px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  a { color: inherit; }
+  img, svg { max-width: 100%; }
+  button { font-family: inherit; }
+
+  header.site { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 14px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+  .logo svg { width: 30px; height: 30px; flex: none; }
+  .crumb { font-size: 0.85rem; color: var(--ink-soft); }
+  .crumb a { text-decoration: underline; }
+  nav.quicklinks { display: flex; gap: 16px; font-size: 0.86rem; }
+  nav.quicklinks a { text-decoration: none; color: var(--ink-soft); }
+  nav.quicklinks a:hover { color: var(--accent); }
+
+  .hero-mini { padding-block: 40px 8px; }
+  .hero-mini h1 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); margin-top: 8px; }
+  .hero-mini p { color: var(--ink-soft); margin-top: 10px; max-width: 60ch; }
+
+  /* ---------- configurator layout ---------- */
+  .studio { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; padding-block: 28px 56px; align-items: start; }
+  @media (max-width: 900px) { .studio { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; box-shadow: var(--shadow); }
+  .panel + .panel { margin-top: 20px; }
+  .panel h2 { font-size: 1rem; }
+  .field-label { font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; margin: 18px 0 10px; }
+  .field-label:first-of-type { margin-top: 4px; }
+
+  .sku-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .sku-card { position: relative; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; background: var(--bg); }
+  .sku-card input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .sku-card .name { font-weight: 700; font-size: 0.92rem; }
+  .sku-card .size { color: var(--ink-soft); font-size: 0.78rem; }
+  .sku-card .price { margin-top: 6px; font-weight: 700; color: var(--accent); font-size: 0.86rem; }
+  .sku-card:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--bg)); }
+
+  .swatch-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .swatch-row .lbl { font-size: 0.9rem; }
+  .swatch-row input[type="color"] { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 0; background: none; cursor: pointer; }
+
+  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 16px; }
+  .preset-btn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 12px; font-size: 0.78rem; cursor: pointer; }
+  .preset-btn:hover { border-color: var(--accent); }
+
+  .dropzone { border: 2px dashed var(--line); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; background: var(--bg); }
+  .dropzone.drag { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--bg)); }
+  .dropzone p { margin: 0; font-size: 0.86rem; color: var(--ink-soft); }
+  .dropzone .thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: contain; background: var(--surface-2); margin: 0 auto 10px; display: none; }
+  .dropzone input[type="file"] { display: none; }
+  .logo-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+  .logo-actions button { font-size: 0.78rem; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+
+  select.scene-select { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-family: inherit; font-size: 0.92rem; background: var(--bg); color: var(--ink); }
+
+  /* ---------- live preview ---------- */
+  .stage { position: sticky; top: 76px; }
+  .stage-frame {
+    border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow);
+    position: relative; aspect-ratio: 4 / 3; transition: background 0.4s ease; touch-action: none;
+  }
+  .stage-frame canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  .stage-frame canvas:active { cursor: grabbing; }
+  .stage-frame::before, .stage-frame::after,
+  .stage-frame .corner-tl, .stage-frame .corner-tr, .stage-frame .corner-bl, .stage-frame .corner-br {
+    content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid color-mix(in srgb, var(--tech) 70%, white 0%); opacity: 0.55; pointer-events: none; z-index: 3;
+  }
+  .stage-frame::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+  .stage-frame::after { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+  .stage-frame .corner-tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
+  .stage-frame .corner-bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
+  .viewport-hint {
+    position: absolute; left: 34px; bottom: 10px; font-size: 0.66rem; letter-spacing: 0.04em;
+    color: var(--tech); background: color-mix(in srgb, var(--surface) 78%, transparent);
+    padding: 3px 8px; border-radius: 6px; pointer-events: none; z-index: 2;
+  }
+  .viewport-toolbar { position: absolute; top: 34px; right: 10px; display: flex; gap: 6px; z-index: 4; }
+  .vt-btn {
+    font-family: "Space Mono", monospace; font-size: 0.68rem; letter-spacing: 0.03em;
+    border: 1px solid color-mix(in srgb, var(--tech) 50%, var(--line)); background: color-mix(in srgb, var(--surface) 85%, transparent);
+    color: var(--tech); border-radius: 6px; padding: 5px 9px; cursor: pointer;
+  }
+  .vt-btn[aria-pressed="true"] { background: var(--tech); color: #fff; }
+  .viewport-loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: "Space Mono", monospace; font-size: 0.72rem; color: var(--tech); letter-spacing: 0.06em;
+    background: var(--surface); z-index: 5; transition: opacity 0.3s ease;
+  }
+  .stage-spec { margin-top: 10px; font-size: 0.72rem; letter-spacing: 0.04em; color: var(--tech); display: flex; justify-content: space-between; }
+  .stage-caption { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 0.85rem; color: var(--ink-soft); }
+  .stage-caption strong { color: var(--ink); }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 18px; }
+  .summary-item { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .summary-item .k { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+  .summary-item .v { font-weight: 700; margin-top: 4px; font-size: 1rem; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 12px 22px; font-weight: 600; font-size: 0.92rem; text-decoration: none; border: 1px solid transparent; cursor: pointer; white-space: nowrap; width: 100%; margin-top: 18px; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover { filter: brightness(1.06); }
+
+  /* ---------- flexible manufacturing flow ---------- */
+  .flow-section {
+    background-color: var(--surface); border-block: 1px solid var(--line); padding-block: 56px;
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--tech) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--tech) 7%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .flow-tagline { margin-top: 10px; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--tech); }
+  .flow-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 32px; position: relative; }
+  @media (max-width: 920px) { .flow-steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .flow-steps { grid-template-columns: 1fr; } }
+  .flow-step { background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--tech); border-radius: 10px; padding: 18px 16px; position: relative; }
+  .flow-step .n { width: 28px; height: 28px; border-radius: 4px; background: var(--tech-soft); color: var(--tech); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: "Space Mono", monospace; margin-bottom: 10px; font-size: 0.8rem; }
+  .flow-step h3 { font-size: 0.92rem; }
+  .flow-step p { font-size: 0.82rem; color: var(--ink-soft); margin-top: 6px; }
+
+  /* ---------- request form ---------- */
+  .request-section { padding-block: 56px; }
+  .req-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .req-grid { grid-template-columns: 1fr; } }
+  form.req label { font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 6px; }
+  form.req input, form.req textarea { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-family: inherit; font-size: 0.92rem; background: var(--surface); color: var(--ink); }
+  form.req textarea { resize: vertical; min-height: 70px; }
+  .form-msg { font-size: 0.85rem; color: var(--good); display: none; margin-top: 10px; }
+  .form-msg.show { display: block; }
+
+  footer.site { border-top: 1px solid var(--line); padding-block: 28px; }
+  .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--ink-soft); }
+  .foot-row a { text-decoration: underline; }
+  .foot-note { font-size: 0.74rem; color: var(--ink-soft); margin-top: 14px; max-width: 72ch; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="container nav-row">
+    <a href="airobull-sales-site.html" class="logo" aria-label="AiroBull home">
+      <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="var(--accent)"/><circle cx="24" cy="24" r="16" fill="var(--bg)"/><circle cx="24" cy="24" r="10" fill="var(--accent-2)"/><circle cx="24" cy="24" r="4" fill="var(--ink)"/></svg>
+      AiroBull
+    </a>
+    <p class="crumb"><a href="airobull-sales-site.html">Product</a> / Design Studio</p>
+    <nav class="quicklinks">
+      <a href="airobull-sales-site.html">Product site</a>
+      <a href="airobull-investor.html">Investors</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero-mini">
+    <div class="container">
+      <p class="eyebrow">Product Customization</p>
+      <h1>Design your AiroBull.</h1>
+      <p>Pick a size, drop in your logo, set your colors, and preview the result instantly. Every configuration ships from the same flexible production line — no new tooling, no minimum beyond one unit.</p>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="studio">
+      <!-- LEFT: controls -->
+      <div>
+        <div class="panel">
+          <h2>1 &middot; Choose your size</h2>
+          <div class="sku-grid" id="skuGrid" style="margin-top:14px">
+            <label class="sku-card"><input type="radio" name="sku" value="nano" data-price="29" data-price-label="$29" data-lead="2"><div class="name">Nano</div><div class="size">0.8m &middot; home</div><div class="price">$29</div></label>
+            <label class="sku-card"><input type="radio" name="sku" value="home" data-price="149" data-price-label="$149" data-lead="2" checked><div class="name">Home</div><div class="size">1.2&ndash;1.5m &middot; family</div><div class="price">$149</div></label>
+            <label class="sku-card"><input type="radio" name="sku" value="school" data-price="700" data-price-label="$700/yr" data-lead="3"><div class="name">School</div><div class="size">1.5m+ &middot; institutions</div><div class="price">$700/yr</div></label>
+            <label class="sku-card"><input type="radio" name="sku" value="pro" data-price="120" data-price-label="$120/day" data-lead="3"><div class="name">Pro</div><div class="size">2m &middot; events</div><div class="price">$120/day</div></label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>2 &middot; Set your colors</h2>
+          <div style="margin-top:14px">
+            <div class="swatch-row"><span class="lbl">Bull body</span><input type="color" id="colorBody" value="#e4483a"></div>
+            <div class="swatch-row"><span class="lbl">Outer ring</span><input type="color" id="colorOuter" value="#182749"></div>
+            <div class="swatch-row"><span class="lbl">Middle ring</span><input type="color" id="colorMiddle" value="#f6f5f1"></div>
+            <div class="swatch-row"><span class="lbl">Bullseye</span><input type="color" id="colorBullseye" value="#d99a1f"></div>
+          </div>
+          <p class="field-label">Quick presets</p>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-preset="classic">Classic Red</button>
+            <button type="button" class="preset-btn" data-preset="school">School Navy</button>
+            <button type="button" class="preset-btn" data-preset="brand">Brand Gold</button>
+            <button type="button" class="preset-btn" data-preset="mono">Mono Black</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>3 &middot; Add your logo</h2>
+          <div class="dropzone" id="dropzone" style="margin-top:14px">
+            <img id="logoThumb" class="thumb" alt="">
+            <p id="dropText">Drag &amp; drop a logo (PNG/SVG), or click to browse. Stays on this page only.</p>
+            <input type="file" id="logoInput" accept="image/*">
+          </div>
+          <div class="logo-actions" id="logoActions" style="display:none">
+            <button type="button" id="logoRemove">Remove logo</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>4 &middot; Set the scene</h2>
+          <select class="scene-select" id="sceneSelect" style="margin-top:14px">
+            <option value="schoolyard">Schoolyard</option>
+            <option value="backyard" selected>Backyard</option>
+            <option value="tradeshow">Trade show booth</option>
+            <option value="lawn">Corporate lawn event</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- RIGHT: live preview -->
+      <div class="stage">
+        <div class="panel">
+          <h2>Live preview <span style="font-weight:400;color:var(--ink-soft);font-size:0.78rem">&mdash; drag to orbit</span></h2>
+          <div class="stage-frame" id="stageFrame" style="margin-top:14px">
+            <canvas id="viewportCanvas" aria-label="Interactive 3D preview of your customized AiroBull target"></canvas>
+            <div class="viewport-loading" id="viewportLoading">INITIALIZING VIEWPORT&hellip;</div>
+            <div class="viewport-toolbar">
+              <button type="button" class="vt-btn" id="btnWire" aria-pressed="false">WIREFRAME</button>
+              <button type="button" class="vt-btn" id="btnSpin" aria-pressed="true">AUTO-ROTATE</button>
+              <button type="button" class="vt-btn" id="btnReset">RESET VIEW</button>
+            </div>
+            <span class="viewport-hint mono">DRAG TO ORBIT &middot; SCROLL TO ZOOM</span>
+            <span class="corner-tr" aria-hidden="true"></span>
+            <span class="corner-bl" aria-hidden="true"></span>
+          </div>
+          <p class="stage-spec mono"><span id="specId">SPEC AB-HOME-STD</span><span>REV A</span></p>
+          <div class="stage-caption">
+            <span>Scene: <strong id="sceneLabel">Backyard</strong></span>
+            <span>SKU: <strong id="skuLabel">Home</strong></span>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-item"><div class="k">Estimated price</div><div class="v num" id="priceOut">$149</div></div>
+            <div class="summary-item"><div class="k">Est. lead time</div><div class="v num" id="leadOut">2&ndash;3 weeks</div></div>
+          </div>
+          <button class="btn btn-primary" id="requestBtn" type="button">Request this configuration</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLEXIBLE MANUFACTURING FLOW -->
+  <section class="flow-section">
+    <div class="container">
+      <p class="eyebrow">How we build it</p>
+      <h2 style="margin-top:10px;font-size:clamp(1.4rem,3vw,2rem)">One flexible line, every configuration.</h2>
+      <p style="color:var(--ink-soft);margin-top:10px;max-width:62ch">Your design doesn&rsquo;t need new tooling or a separate SKU. Colors, logo placement and size all run through the same production line &mdash; what changes is the digital spec that line reads.</p>
+      <p class="flow-tagline mono">DIGITAL&nbsp;THREAD &middot; CONFIGURE-TO-ORDER &middot; ZERO NEW TOOLING</p>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="n">1</div><h3>Design</h3><p>Logo, color palette and size are captured as a digital spec right here.</p></div>
+        <div class="flow-step"><div class="n">2</div><h3>Digital twin preview</h3><p>What you see on this page is the same render sent to the production line for sign-off.</p></div>
+        <div class="flow-step"><div class="n">3</div><h3>Flexible production</h3><p>The same cut-and-seal line builds every SKU; only the material and print spec change per order.</p></div>
+        <div class="flow-step"><div class="n">4</div><h3>Safety &amp; QC</h3><p>Every unit is checked against the standards each SKU is designed toward (EN71, CPSIA, ASTM F963).</p></div>
+        <div class="flow-step"><div class="n">5</div><h3>Delivery</h3><p>Ships direct for retail orders; full install service available for School and Pro bookings.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUEST FORM -->
+  <section class="request-section">
+    <div class="container req-grid">
+      <div>
+        <p class="eyebrow">Next step</p>
+        <h2 style="margin-top:10px;font-size:clamp(1.3rem,2.6vw,1.8rem)">Send us this configuration.</h2>
+        <p style="color:var(--ink-soft);margin-top:10px">We&rsquo;ll confirm production-readiness of your logo and colors, and reply with a firm quote and lead time within one business day.</p>
+      </div>
+      <form class="req" id="reqForm">
+        <div><label for="r-name">Name</label><input id="r-name" type="text" placeholder="Your name" required></div>
+        <div><label for="r-org">School / organization / company</label><input id="r-org" type="text" placeholder="Optional"></div>
+        <div><label for="r-email">Email</label><input id="r-email" type="email" placeholder="you@email.com" required></div>
+        <div><label for="r-notes">Notes</label><textarea id="r-notes" placeholder="Anything else about your event, school or order"></textarea></div>
+        <button type="submit" class="btn btn-primary" style="margin-top:4px">Submit configuration</button>
+        <p class="form-msg" id="reqMsg">Thanks — your configuration (SKU, colors and logo) has been attached to this inquiry. We'll follow up by email.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <div class="foot-row">
+      <span class="logo" style="font-size:1rem"><svg viewBox="0 0 48 48" width="26" height="26"><circle cx="24" cy="24" r="22" fill="var(--accent)"/><circle cx="24" cy="24" r="16" fill="var(--bg)"/><circle cx="24" cy="24" r="10" fill="var(--accent-2)"/><circle cx="24" cy="24" r="4" fill="var(--ink)"/></svg>AiroBull</span>
+      <span><a href="airobull-sales-site.html">Product site</a> &middot; <a href="airobull-investor.html">Investor deck</a></span>
+    </div>
+    <p class="foot-note">This studio is a front-end preview only: logos stay in your browser and are not uploaded anywhere until you submit the form. Prices and lead times shown are estimates; certification references describe design intent ("designed toward"), not issued certifications.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  var SCENES = {
+    schoolyard: 'radial-gradient(circle at 50% 0%, #cfe8ff 0%, #a8d8a0 55%, #7cb66f 100%)',
+    backyard:   'radial-gradient(circle at 50% 0%, #bfe3ff 0%, #9fd18a 55%, #6fa85c 100%)',
+    tradeshow:  'radial-gradient(circle at 50% 0%, #2a3550 0%, #1b2338 60%, #121724 100%)',
+    lawn:       'radial-gradient(circle at 50% 0%, #fde9c8 0%, #bfe29a 55%, #8bc46e 100%)'
+  };
+  var SCENE_LABELS = { schoolyard: 'Schoolyard', backyard: 'Backyard', tradeshow: 'Trade show booth', lawn: 'Corporate lawn event' };
+
+  var PRESETS = {
+    classic: { body: '#e4483a', outer: '#182749', middle: '#f6f5f1', bullseye: '#d99a1f' },
+    school:  { body: '#182749', outer: '#0c1830', middle: '#f6f5f1', bullseye: '#e4483a' },
+    brand:   { body: '#d99a1f', outer: '#181b1f', middle: '#f6f5f1', bullseye: '#e4483a' },
+    mono:    { body: '#23262b', outer: '#101214', middle: '#eceae4', bullseye: '#e4483a' }
+  };
+
+  var SIZE_SCALE = { nano: 0.62, home: 0.85, school: 1.05, pro: 1.2 };
+  var HORN_COLOR = 0xe9dcc3;
+
+  var els = {
+    body: document.getElementById('colorBody'),
+    outer: document.getElementById('colorOuter'),
+    middle: document.getElementById('colorMiddle'),
+    bullseye: document.getElementById('colorBullseye'),
+    scene: document.getElementById('sceneSelect'),
+    stageFrame: document.getElementById('stageFrame'),
+    sceneLabel: document.getElementById('sceneLabel'),
+    skuLabel: document.getElementById('skuLabel'),
+    priceOut: document.getElementById('priceOut'),
+    leadOut: document.getElementById('leadOut'),
+    canvas: document.getElementById('viewportCanvas'),
+    loading: document.getElementById('viewportLoading'),
+    btnWire: document.getElementById('btnWire'),
+    btnSpin: document.getElementById('btnSpin'),
+    btnReset: document.getElementById('btnReset'),
+    dropzone: document.getElementById('dropzone'),
+    dropText: document.getElementById('dropText'),
+    logoThumb: document.getElementById('logoThumb'),
+    logoInput: document.getElementById('logoInput'),
+    logoActions: document.getElementById('logoActions'),
+    logoRemove: document.getElementById('logoRemove')
+  };
+
+  var specEl = document.getElementById('specId');
+  function updateSpec() {
+    var checked = document.querySelector('input[name="sku"]:checked');
+    var skuCode = checked ? checked.value.toUpperCase().slice(0, 4) : 'HOME';
+    var hash = [els.body.value, els.outer.value, els.middle.value, els.bullseye.value]
+      .join('').replace('#', '').toUpperCase();
+    var short = 0;
+    for (var i = 0; i < hash.length; i++) short = (short + hash.charCodeAt(i) * (i + 1)) % 9973;
+    specEl.textContent = 'SPEC AB-' + skuCode + '-' + String(short).padStart(4, '0');
+  }
+
+  /* ---------------- 3D viewport (CAD-style, interactive) ---------------- */
+  var texCanvas = document.createElement('canvas');
+  texCanvas.width = 1024; texCanvas.height = 1024;
+  var texCtx = texCanvas.getContext('2d');
+  var logoImgEl = null;
+
+  function drawFaceTexture() {
+    var c = texCtx, s = texCanvas.width, mid = s / 2;
+    c.clearRect(0, 0, s, s);
+    c.beginPath(); c.arc(mid, mid, mid, 0, Math.PI * 2); c.fillStyle = els.outer.value; c.fill();
+    c.beginPath(); c.arc(mid, mid, mid * 0.76, 0, Math.PI * 2); c.fillStyle = els.middle.value; c.fill();
+    c.beginPath(); c.arc(mid, mid, mid * 0.52, 0, Math.PI * 2); c.fillStyle = els.outer.value; c.fill();
+    c.beginPath(); c.arc(mid, mid, mid * 0.30, 0, Math.PI * 2); c.fillStyle = els.bullseye.value; c.fill();
+    c.beginPath(); c.arc(mid, mid, mid * 0.11, 0, Math.PI * 2); c.fillStyle = '#1a1205'; c.fill();
+    // faint radial divider lines, evokes a real dartboard segmentation
+    c.save(); c.translate(mid, mid); c.globalAlpha = 0.12; c.strokeStyle = '#000';
+    for (var i = 0; i < 12; i++) {
+      c.rotate(Math.PI / 6);
+      c.beginPath(); c.moveTo(mid * 0.30, 0); c.lineTo(mid, 0); c.lineWidth = 3; c.stroke();
+    }
+    c.restore();
+    if (logoImgEl) {
+      var bx = mid + mid * 0.46, by = mid + mid * 0.46, br = mid * 0.22;
+      c.save();
+      c.beginPath(); c.arc(bx, by, br + br * 0.18, 0, Math.PI * 2); c.fillStyle = '#ffffff'; c.fill();
+      c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.clip();
+      var iw = logoImgEl.width, ih = logoImgEl.height, scale = Math.max((br * 2) / iw, (br * 2) / ih);
+      c.drawImage(logoImgEl, bx - (iw * scale) / 2, by - (ih * scale) / 2, iw * scale, ih * scale);
+      c.restore();
+    }
+    if (faceTexture) faceTexture.needsUpdate = true;
+  }
+
+  function drawGridTexture() {
+    var g = document.createElement('canvas'); g.width = 512; g.height = 512;
+    var gc = g.getContext('2d');
+    gc.fillStyle = '#f2efe8'; gc.fillRect(0, 0, 512, 512);
+    gc.strokeStyle = 'rgba(4,124,124,0.18)'; gc.lineWidth = 1;
+    for (var i = 0; i <= 512; i += 32) {
+      gc.beginPath(); gc.moveTo(i, 0); gc.lineTo(i, 512); gc.stroke();
+      gc.beginPath(); gc.moveTo(0, i); gc.lineTo(512, i); gc.stroke();
+    }
+    return g;
+  }
+
+  var renderer, scene, camera, controls, group, targetMesh, backingTorus, hornL, hornR;
+  var sideMat, topMat, bottomMat, hornMat, backingMat, faceTexture;
+  var viewportReady = false;
+
+  function initViewport() {
+    if (typeof THREE === 'undefined') { els.loading.textContent = 'Viewport unavailable (no WebGL library loaded).'; return; }
+    renderer = new THREE.WebGLRenderer({ canvas: els.canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.1, 100);
+    camera.position.set(0.3, 0.55, 4.3);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3a38, 0.9));
+    var key = new THREE.DirectionalLight(0xffffff, 1.05);
+    key.position.set(2.5, 3.2, 3); key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    scene.add(key);
+    var fill = new THREE.DirectionalLight(0xbfd9ff, 0.35);
+    fill.position.set(-3, 1.5, -2); scene.add(fill);
+    var rim = new THREE.DirectionalLight(0xffe2c2, 0.4);
+    rim.position.set(-1.5, 2.5, -3.5); scene.add(rim);
+
+    var groundTex = new THREE.CanvasTexture(drawGridTexture());
+    groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(1, 1);
+    var ground = new THREE.Mesh(
+      new THREE.CircleGeometry(3.4, 64),
+      new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95, metalness: 0 })
+    );
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -1.05; ground.receiveShadow = true;
+    scene.add(ground);
+
+    group = new THREE.Group(); scene.add(group);
+
+    faceTexture = new THREE.CanvasTexture(texCanvas);
+    sideMat = new THREE.MeshPhysicalMaterial({ color: 0xe4483a, roughness: 0.35, metalness: 0.04, clearcoat: 0.55, clearcoatRoughness: 0.3 });
+    topMat = new THREE.MeshPhysicalMaterial({ map: faceTexture, roughness: 0.3, metalness: 0.02, clearcoat: 0.65, clearcoatRoughness: 0.25 });
+    bottomMat = new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 0.7 });
+
+    targetMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.16, 64), [sideMat, topMat, bottomMat]);
+    targetMesh.rotation.x = Math.PI / 2;
+    targetMesh.castShadow = true; targetMesh.receiveShadow = true;
+    group.add(targetMesh);
+
+    backingMat = new THREE.MeshPhysicalMaterial({ color: 0xe4483a, roughness: 0.4, metalness: 0.03, clearcoat: 0.5 });
+    backingTorus = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.22, 20, 56), backingMat);
+    backingTorus.position.z = -0.14; backingTorus.castShadow = true;
+    group.add(backingTorus);
+
+    hornMat = new THREE.MeshPhysicalMaterial({ color: HORN_COLOR, roughness: 0.3, metalness: 0.05, clearcoat: 0.7 });
+    var hornGeo = new THREE.ConeGeometry(0.11, 0.5, 20);
+    hornL = new THREE.Mesh(hornGeo, hornMat);
+    hornL.position.set(-0.55, 1.15, -0.05); hornL.rotation.z = 0.55; hornL.rotation.x = -0.25; hornL.castShadow = true;
+    hornR = new THREE.Mesh(hornGeo, hornMat);
+    hornR.position.set(0.55, 1.15, -0.05); hornR.rotation.z = -0.55; hornR.rotation.x = -0.25; hornR.castShadow = true;
+    group.add(hornL, hornR);
+
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.08;
+    controls.minDistance = 2.6; controls.maxDistance = 6.2;
+    controls.enablePan = false;
+    controls.autoRotate = true; controls.autoRotateSpeed = 1.6;
+    controls.target.set(0, 0, 0);
+
+    resizeViewport();
+    drawFaceTexture();
+    applyBodyColorToModel();
+    applySkuScale();
+
+    viewportReady = true;
+    els.loading.style.opacity = '0';
+    setTimeout(function () { els.loading.style.display = 'none'; }, 300);
+
+    (function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    })();
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(resizeViewport).observe(els.stageFrame);
+    } else {
+      window.addEventListener('resize', resizeViewport);
+    }
+  }
+
+  function resizeViewport() {
+    if (!renderer) return;
+    var rect = els.stageFrame.getBoundingClientRect();
+    var w = Math.max(rect.width, 1), h = Math.max(rect.height, 1);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  function applyBodyColorToModel() {
+    if (!viewportReady && !sideMat) return;
+    var c = new THREE.Color(els.body.value);
+    sideMat.color.copy(c);
+    backingMat.color.copy(c);
+  }
+
+  function applySkuScale() {
+    if (!group) return;
+    var checked = document.querySelector('input[name="sku"]:checked');
+    var v = checked ? checked.value : 'home';
+    var s = SIZE_SCALE[v] || 1;
+    group.scale.setScalar(s);
+  }
+
+  function setWireframe(on) {
+    [sideMat, topMat, bottomMat, backingMat, hornMat].forEach(function (m) { if (m) m.wireframe = on; });
+  }
+
+  initViewport();
+
+  /* ---------------- configurator controls ---------------- */
+  function applyColors() {
+    drawFaceTexture();
+    applyBodyColorToModel();
+    updateSpec();
+  }
+  [els.body, els.outer, els.middle, els.bullseye].forEach(function (input) {
+    input.addEventListener('input', applyColors);
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = PRESETS[btn.getAttribute('data-preset')];
+      if (!p) return;
+      els.body.value = p.body; els.outer.value = p.outer; els.middle.value = p.middle; els.bullseye.value = p.bullseye;
+      applyColors();
+    });
+  });
+
+  function applyScene() {
+    var v = els.scene.value;
+    els.stageFrame.style.background = SCENES[v] || SCENES.backyard;
+    els.sceneLabel.textContent = SCENE_LABELS[v] || v;
+  }
+  els.scene.addEventListener('change', applyScene);
+  applyScene();
+
+  var skuRadios = document.querySelectorAll('input[name="sku"]');
+  function applySku() {
+    var checked = document.querySelector('input[name="sku"]:checked');
+    if (!checked) return;
+    var label = checked.closest('.sku-card').querySelector('.name').textContent;
+    els.skuLabel.textContent = label;
+    els.priceOut.textContent = checked.getAttribute('data-price-label');
+    var lead = checked.getAttribute('data-lead');
+    els.leadOut.textContent = lead + '–' + (parseInt(lead, 10) + 1) + ' weeks';
+    applySkuScale();
+    updateSpec();
+  }
+  skuRadios.forEach(function (r) { r.addEventListener('change', applySku); });
+  applySku();
+
+  els.btnWire.addEventListener('click', function () {
+    var on = els.btnWire.getAttribute('aria-pressed') !== 'true';
+    els.btnWire.setAttribute('aria-pressed', String(on));
+    setWireframe(on);
+  });
+  els.btnSpin.addEventListener('click', function () {
+    var on = els.btnSpin.getAttribute('aria-pressed') !== 'true';
+    els.btnSpin.setAttribute('aria-pressed', String(on));
+    if (controls) controls.autoRotate = on;
+  });
+  els.btnReset.addEventListener('click', function () {
+    if (!controls) return;
+    camera.position.set(0.3, 0.55, 4.3);
+    controls.target.set(0, 0, 0);
+    controls.update();
+  });
+
+  function handleLogoFile(file) {
+    if (!file || !file.type.match('image.*')) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var dataUrl = e.target.result;
+      var img = new Image();
+      img.onload = function () {
+        logoImgEl = img;
+        drawFaceTexture();
+      };
+      img.src = dataUrl;
+      els.logoThumb.src = dataUrl;
+      els.logoThumb.style.display = 'block';
+      els.dropText.textContent = file.name;
+      els.logoActions.style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  els.dropzone.addEventListener('click', function () { els.logoInput.click(); });
+  els.logoInput.addEventListener('change', function (e) { handleLogoFile(e.target.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (evt) {
+    els.dropzone.addEventListener(evt, function (e) { e.preventDefault(); els.dropzone.classList.add('drag'); });
+  });
+  ['dragleave', 'drop'].forEach(function (evt) {
+    els.dropzone.addEventListener(evt, function (e) { e.preventDefault(); els.dropzone.classList.remove('drag'); });
+  });
+  els.dropzone.addEventListener('drop', function (e) {
+    var file = e.dataTransfer.files && e.dataTransfer.files[0];
+    handleLogoFile(file);
+  });
+  els.logoRemove.addEventListener('click', function (e) {
+    e.stopPropagation();
+    logoImgEl = null;
+    drawFaceTexture();
+    els.logoThumb.style.display = 'none';
+    els.logoThumb.src = '';
+    els.dropText.textContent = 'Drag & drop a logo (PNG/SVG), or click to browse. Stays on this page only.';
+    els.logoActions.style.display = 'none';
+    els.logoInput.value = '';
+  });
+
+  applyColors();
+
+  document.getElementById('requestBtn').addEventListener('click', function () {
+    document.getElementById('reqForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  var reqForm = document.getElementById('reqForm');
+  var reqMsg = document.getElementById('reqMsg');
+  reqForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    reqMsg.classList.add('show');
+    reqForm.reset();
+  });
+})();
+</script>
+</body>
+</html>
